@@ -24,7 +24,7 @@ function linesOf(items: TextItem[]): PdfLine[] {
 export async function readPdf(pdfjs: any, bytes: Uint8Array, fileName: string, onProgress?: (page: number, pages: number) => void, cMapUrl?: string): Promise<ParsedBook> {
   let pdf: any;
   try {
-    pdf = await pdfjs.getDocument({data: bytes, isEvalSupported: false, disableFontFace: true, ...(cMapUrl ? {cMapUrl, cMapPacked: true} : {})}).promise;
+    pdf = await pdfjs.getDocument({data: bytes, enableXfa: false, disableFontFace: true, isEvalSupported: false, ...(cMapUrl ? {cMapUrl, cMapPacked: true} : {})}).promise;
   } catch (e: any) {
     if (e?.name === 'PasswordException') throw new BookError('Deze PDF is beveiligd met een wachtwoord.');
     throw new BookError('Deze PDF kon niet worden geopend.');
