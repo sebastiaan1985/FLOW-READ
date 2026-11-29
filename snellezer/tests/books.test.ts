@@ -54,3 +54,10 @@ test('PDF: large-font lines become headings and chapter markers',()=>{
   assert.equal(paragraphs[headings[1].para],'Tweede hoofdstuk');
   assert.ok(paragraphs[1].startsWith('Dit is gewone tekst'));
 });
+
+test('EPUB: a zip bomb is refused with a clear message instead of freezing the app',()=>{
+  const huge=new Uint8Array(21*1024*1024); // comprimeert tot een paar kB, maar is uitgepakt te groot
+  const bomb=zipSync({'mimetype':strToU8('application/epub+zip'),'META-INF/container.xml':strToU8('<container><rootfiles><rootfile full-path="OEBPS/content.opf"/></rootfiles></container>'),'OEBPS/Text/bom.xhtml':huge});
+  assert.ok(bomb.length<200_000);
+  assert.throws(()=>parseEpub(bomb),/uitgepakt te groot/);
+});

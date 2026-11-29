@@ -21,10 +21,17 @@ function base64UrlDecode(part: string): string {
 }
 
 /** Leest naam en e-mail uit een Google ID-token. We gebruiken het alleen lokaal, voor de begroeting. */
-export function accountFromGoogleToken(idToken: string): Account | null {
+export function accountFromGoogleToken(idToken: string, ids = GOOGLE_IDS, now = Date.now()): Account | null {
   try {
     const payload = JSON.parse(base64UrlDecode(idToken.split('.')[1] ?? ''));
     if (typeof payload.sub !== 'string' || !payload.sub) return null;
+    // Het token komt rechtstreeks van Google via de inlogsessie. Omdat er geen server is die het controleert, kijken we hier
+    // in elk geval of het van Google komt, voor deze app is en niet verlopen is. Gebruik het nooit als bewijs richting een server:
+    // daar moet de handtekening worden gecontroleerd.
+    if (payload.iss !== 'https://accounts.google.com' && payload.iss !== 'accounts.google.com') return null;
+    const audiences = [ids.iosClientId, ids.androidClientId, ids.webClientId].filter(Boolean);
+    if (audiences.length && !audiences.includes(payload.aud)) return null;
+    if (typeof payload.exp === 'number' && payload.exp * 1000 < now) return null;
     return cleanAccount({provider: 'google', id: payload.sub, name: payload.given_name || payload.name, email: payload.email});
   } catch {
     return null;

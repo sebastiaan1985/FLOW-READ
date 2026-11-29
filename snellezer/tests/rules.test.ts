@@ -162,8 +162,16 @@ test('in practice texts the right answer rarely stands out by its length',()=>{
 import {accountFromGoogleToken,cleanAccount,googleConfigured} from '../src/state/auth.ts';
 test('sign-in: reads a Google ID token locally and keeps only what we need',()=>{
   const b64=(o:object)=>Buffer.from(JSON.stringify(o)).toString('base64url');
-  const token=`${b64({alg:'RS256'})}.${b64({sub:'123',given_name:'Ella',name:'Ella de Vries',email:'ella@example.com',picture:'https://x'})}.sig`;
-  assert.deepEqual(accountFromGoogleToken(token),{provider:'google',id:'123',name:'Ella',email:'ella@example.com'});
+  const claims={iss:'https://accounts.google.com',aud:'web-id',exp:2_000_000_000,sub:'123',given_name:'Ella',name:'Ella de Vries',email:'ella@example.com',picture:'https://x'};
+  const tok=(c:object)=>`${b64({alg:'RS256'})}.${b64(c)}.sig`;
+  const ids={iosClientId:undefined,androidClientId:undefined,webClientId:'web-id'};
+  const now=1_900_000_000_000;
+  const token=tok(claims);
+  assert.deepEqual(accountFromGoogleToken(token,ids,now),{provider:'google',id:'123',name:'Ella',email:'ella@example.com'});
+  // Alleen tokens van Google, voor deze app en niet verlopen.
+  assert.equal(accountFromGoogleToken(tok({...claims,iss:'https://evil.example'}),ids,now),null);
+  assert.equal(accountFromGoogleToken(tok({...claims,aud:'andere-app'}),ids,now),null);
+  assert.equal(accountFromGoogleToken(tok({...claims,exp:1_000_000_000}),ids,now),null);
   assert.equal(accountFromGoogleToken('kapot'),null);
   assert.equal(accountFromGoogleToken(`${b64({})}.${b64({email:'x@y.nl'})}.s`),null);
   assert.equal(cleanAccount({provider:'facebook',id:'1'}),null);

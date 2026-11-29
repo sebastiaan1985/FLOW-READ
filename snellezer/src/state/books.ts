@@ -21,6 +21,10 @@ export type ParsedBook = {title: string; author: string; chapters: {title: strin
 export class BookError extends Error { name = 'BookError'; }
 
 export const MAX_BOOK_BYTES = 60 * 1024 * 1024;
+/** Uitgepakte grenzen voor de tekst in een EPUB (afbeeldingen en lettertypen worden niet uitgepakt). */
+export const MAX_EPUB_ENTRY_BYTES = 20 * 1024 * 1024;
+export const MAX_EPUB_UNPACKED_BYTES = 150 * 1024 * 1024;
+export const MAX_EPUB_ENTRIES = 5000;
 const countWords = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
 const ENTITIES: Record<string, string> = {
@@ -74,9 +78,19 @@ function resolvePath(base: string, href: string): string {
 /** Leest een EPUB: volgorde uit de spine, titel en auteur uit de metadata. Boeken met DRM worden geweigerd. */
 export function parseEpub(bytes: Uint8Array): ParsedBook {
   let files: Record<string, Uint8Array>;
+  // Grens tegen een "zip-bom": een klein bestand dat uitgepakt gigabytes wordt en de app laat vastlopen.
+  let unpacked = 0, entries = 0, tooBig = false;
   try {
-    files = unzipSync(bytes, {filter: f => !/\.(jpe?g|png|gif|svg|webp|bmp|ttf|otf|woff2?|mp3|mp4|m4a)$/i.test(f.name)});
-  } catch { throw new BookError('Dit bestand is geen geldig e-book (EPUB).'); }
+    files = unzipSync(bytes, {filter: f => {
+      if (/\.(jpe?g|png|gif|svg|webp|bmp|ttf|otf|woff2?|mp3|mp4|m4a)$/i.test(f.name)) return false;
+      unpacked += f.originalSize; entries++;
+      if (f.originalSize > MAX_EPUB_ENTRY_BYTES || unpacked > MAX_EPUB_UNPACKED_BYTES || entries > MAX_EPUB_ENTRIES) { tooBig = true; throw new Error('te groot'); }
+      return true;
+    }});
+  } catch {
+    if (tooBig) throw new BookError('Dit e-book is uitgepakt te groot om te lezen. Kies een ander bestand.');
+    throw new BookError('Dit bestand is geen geldig e-book (EPUB).');
+  }
   const read = (p: string) => files[p] ? strFromU8(files[p]) : '';
   const container = read('META-INF/container.xml');
   const opfPath = container.match(/full-path\s*=\s*"([^"]+)"/i)?.[1];

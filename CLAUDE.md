@@ -37,6 +37,15 @@ Project `hmxrwvxfmhsfgfubcpwb` (EU). Tabel `public.waitlist` voor het aanmeldfor
 - Oefenvoorkeuren (flitstijd, afstand, leestijd 1–100, streefdoel) staan in `state.prefs`; gevierde mijlpalen in `state.celebrated`.
 - Specificatie: *Snellezer Master Ontwikkelinstructies v1.1* (aangeleverd door de gebruiker); de traceability-lijst R01–R51 staat in de PR van oktober 2026.
 
+## Beveiliging (audit november 2026)
+
+- PDF's lezen met pdf.js ≥ 6.2.108 (GHSA-hq66-cqwq-w95j); opties `enableXfa: false`, `disableFontFace: true`. Houd `pdfjs-dist` actueel.
+- EPUB: uitgepakte grenzen tegen zip-bommen (`MAX_EPUB_*` in `src/state/books.ts`).
+- Artikel via link: alleen https naar openbare hosts (`src/state/url.ts`); paginatekst wordt geparsed, nooit uitgevoerd.
+- Google-token wordt alleen lokaal gebruikt (iss/aud/exp gecontroleerd, géén handtekeningcontrole). Komt er ooit een server of sync, verifieer het token daar.
+- Site: geen inline scripts (CSP `script-src 'self'`); scripts staan in `snellezer-site/js/`. Aanmeldformulier heeft een honeypot; de database begrenst het aantal aanmeldingen per tijdvak.
+- `npm audit`: de resterende meldingen zitten in Expo-buildtools (niet in de app zelf) en verdwijnen met een volgende Expo-SDK.
+
 ## Controleren voor elke push (in `snellezer/`)
 
 ```
