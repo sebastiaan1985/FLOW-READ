@@ -3,7 +3,7 @@ import {ActivityIndicator, Pressable, StyleSheet, View} from 'react-native';
 import {BackHeader, Button, Card, Choice, Icon, Pill, ProgressBar, Row, Screen, SectionHeading, Slider, T} from '../components/UI';
 import {colors, ui,themed} from '../design';
 import {useApp} from '../state/AppProvider';
-import {bookProgress, chapterAt, nextPortion, wordsBefore, type BookContent} from '../state/books';
+import {bookProgress, chapterAt, nextPortion, pagesFor, pagesLabel, wordsBefore, type BookContent} from '../state/books';
 import {loadBookContent} from '../state/bookStore';
 import {READING_MODES} from './LibraryEditor';
 import {SettingToggle} from './LibraryScreens';
@@ -53,8 +53,9 @@ export function BookScreen({bookId, initialMode, actions, onBack}: {bookId: stri
       {!!meta.author && <T color={ui.muted}>{meta.author}</T>}
     </View>
     <Card style={{gap: 12, backgroundColor: ui.forestSoft, borderWidth: 0}}>
-      <Row style={{justifyContent: 'space-between'}}><T variant="label">{Math.round(progress * 100)}% gelezen</T><T variant="caption">{meta.words.toLocaleString('nl-NL')} woorden</T></Row>
+      <Row style={{justifyContent: 'space-between'}}><T variant="label">{Math.round(progress * 100)}% gelezen</T><T variant="caption">{meta.words.toLocaleString('nl-NL')} woorden · {Math.max(1, Math.round(pagesFor(meta, meta.words))).toLocaleString('nl-NL')} blz.</T></Row>
       <ProgressBar value={progress}/>
+      {!finished && meta.readWords > 0 && <T variant="caption">Je bent ongeveer op bladzijde {Math.max(1, Math.round(pagesFor(meta, meta.readWords))).toLocaleString('nl-NL')} van {Math.max(1, Math.round(pagesFor(meta, meta.words))).toLocaleString('nl-NL')}{meta.pages ? '' : ' (gerekend met een gewone boekbladzijde)'}.</T>}
       <T variant="caption">{finished ? 'Je hebt dit boek helemaal gelezen.' : `${chapter ? chapter.title + ' · ' : ''}nog ongeveer ${timeLeft(left, state.targetWpm)} op jouw oefentempo`}</T>
     </Card>
 
@@ -64,8 +65,8 @@ export function BookScreen({bookId, initialMode, actions, onBack}: {bookId: stri
     : <Card style={{gap: 18}}>
       <SectionHeading title="Verder lezen"/>
       <Choice label="Leesvorm" value={mode} options={READING_MODES.map(m => ({value: m.id, label: m.title}))} onChange={setMode}/>
-      <Slider label="Hoe lang wil je lezen?" value={minutes} min={1} max={100} step={1} unit={minutes === 1 ? 'minuut' : 'minuten'} onChange={setMinutes} hint={`Ongeveer ${(state.targetWpm * minutes).toLocaleString('nl-NL')} woorden op jouw oefentempo.`}/>
-      {portion && <View style={s.preview}><T variant="caption">Je begint bij</T><T numberOfLines={3} style={{fontSize: 15, lineHeight: 23}}>{content.paragraphs[portion.from]}</T><T variant="caption">{portion.ends[portion.ends.length - 1].toLocaleString('nl-NL')} woorden in deze sessie</T></View>}
+      <Slider label="Hoe lang wil je lezen?" value={minutes} min={1} max={100} step={1} unit={minutes === 1 ? 'minuut' : 'minuten'} onChange={setMinutes} hint={`Ongeveer ${(state.targetWpm * minutes).toLocaleString('nl-NL')} woorden op jouw oefentempo, ${pagesLabel(pagesFor(meta, state.targetWpm * minutes))}.`}/>
+      {portion && <View style={s.preview}><T variant="caption">Je begint bij</T><T numberOfLines={3} style={{fontSize: 15, lineHeight: 23}}>{content.paragraphs[portion.from]}</T><T variant="caption">{portion.ends[portion.ends.length - 1].toLocaleString('nl-NL')} woorden in deze sessie, {pagesLabel(pagesFor(meta, portion.ends[portion.ends.length - 1]))}</T></View>}
       <SettingToggle title="Af en toe checken of ik er nog bij ben" description={state.prefs.bookChecks?'Om de paar minuten een korte vraag. Zet uit als je gewoon lekker wilt doorlezen.':'Uit: je leest zonder onderbreking door.'} value={state.prefs.bookChecks} onChange={bookChecks => updatePrefs({bookChecks})}/>
       <T variant="caption">Je bladwijzer schuift op tot waar je bent gekomen, ook als je eerder stopt.</T>
     </Card>}

@@ -15,8 +15,26 @@ export type BookMeta = {
   /** Aantal gelezen woorden tot die alinea, voor de voortgang. */
   readWords: number;
   addedAt: string; lastReadAt?: string;
+  /** Aantal pagina's van de PDF zelf; bij e-books rekenen we met een gewone boekbladzijde. */
+  pages?: number;
 };
-export type ParsedBook = {title: string; author: string; chapters: {title: string; paragraphs: string[]}[]};
+export type ParsedBook = {title: string; author: string; chapters: {title: string; paragraphs: string[]}[]; pages?: number};
+
+/** Woorden op een gemiddelde bladzijde van een gedrukt boek (een roman heeft er zo'n 250 tot 300). */
+export const WORDS_PER_PAGE = 275;
+
+/** Hoeveel bladzijden van dit boek een aantal woorden ongeveer is. Bij een PDF met de echte pagina's van dat bestand. */
+export function pagesFor(meta: Pick<BookMeta, 'words' | 'pages'> | undefined, words: number): number {
+  const perPage = meta?.pages && meta.pages > 0 && meta.words > 0 ? Math.max(50, meta.words / meta.pages) : WORDS_PER_PAGE;
+  return words / perPage;
+}
+
+/** 'ongeveer 4 bladzijden', 'ongeveer 1 bladzijde' of 'minder dan een bladzijde'. */
+export function pagesLabel(pages: number): string {
+  if (pages < 0.75) return 'minder dan een bladzijde';
+  const n = Math.max(1, Math.round(pages));
+  return `ongeveer ${n.toLocaleString('nl-NL')} ${n === 1 ? 'bladzijde' : 'bladzijden'}`;
+}
 
 export class BookError extends Error { name = 'BookError'; }
 
@@ -189,7 +207,7 @@ export function buildBook(parsed: ParsedBook, format: BookFormat, id: string, no
   if (!paragraphs.length) throw new BookError('Er is geen leesbare tekst gevonden.');
   const words = paragraphs.reduce((n, p) => n + countWords(p), 0);
   return {
-    meta: {id, title: parsed.title.slice(0, 140) || 'Mijn boek', author: parsed.author.slice(0, 100), format, words, paragraphs: paragraphs.length, chapters, position: 0, readWords: 0, addedAt: now.toISOString()},
+    meta: {id, title: parsed.title.slice(0, 140) || 'Mijn boek', author: parsed.author.slice(0, 100), format, words, paragraphs: paragraphs.length, chapters, position: 0, readWords: 0, addedAt: now.toISOString(), ...(parsed.pages && parsed.pages > 0 ? {pages: Math.round(parsed.pages)} : {})},
     content: {paragraphs},
   };
 }

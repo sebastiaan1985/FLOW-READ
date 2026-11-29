@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {strToU8, zipSync} from 'fflate';
-import {BookError, buildBook, chapterAt, htmlToParagraphs, nextPortion, parseEpub, pdfPagesToParagraphs, reachedParagraph, bookProgress, wordsBefore} from '../src/state/books.ts';
+import {BookError, buildBook, chapterAt, htmlToParagraphs, nextPortion, parseEpub, pdfPagesToParagraphs, reachedParagraph, bookProgress, wordsBefore, pagesFor, pagesLabel, WORDS_PER_PAGE} from '../src/state/books.ts';
 
 const lorem = (n:number,w='woord')=>Array.from({length:n},(_,i)=>`${w}${i}`).join(' ')+'.';
 function epub(extra:Record<string,string>={}){
@@ -60,4 +60,22 @@ test('EPUB: a zip bomb is refused with a clear message instead of freezing the a
   const bomb=zipSync({'mimetype':strToU8('application/epub+zip'),'META-INF/container.xml':strToU8('<container><rootfiles><rootfile full-path="OEBPS/content.opf"/></rootfiles></container>'),'OEBPS/Text/bom.xhtml':huge});
   assert.ok(bomb.length<200_000);
   assert.throws(()=>parseEpub(bomb),/uitgepakt te groot/);
+});
+
+test('bladzijden: e-book met een gewone boekbladzijde, PDF met de eigen pagina\'s', () => {
+  assert.equal(pagesFor({words: 55000}, WORDS_PER_PAGE * 4), 4);
+  assert.equal(pagesFor(undefined, 550), 2);
+  // Een PDF van 100 pagina's met 40.000 woorden: 400 woorden per pagina.
+  assert.equal(pagesFor({words: 40000, pages: 100}, 1200), 3);
+  assert.equal(pagesLabel(0.3), 'minder dan een bladzijde');
+  assert.equal(pagesLabel(1.2), 'ongeveer 1 bladzijde');
+  assert.equal(pagesLabel(4.4), 'ongeveer 4 bladzijden');
+  assert.equal(pagesLabel(1234.4), 'ongeveer 1.234 bladzijden');
+});
+
+test('bladzijden: het aantal PDF-pagina\'s komt in de boekgegevens', () => {
+  const {meta} = buildBook({title: 'T', author: '', pages: 12, chapters: [{title: 'Een', paragraphs: ['Een twee drie vier vijf.']}]}, 'pdf', 'x');
+  assert.equal(meta.pages, 12);
+  const epub = buildBook({title: 'T', author: '', chapters: [{title: 'Een', paragraphs: ['Een twee drie vier vijf.']}]}, 'epub', 'y');
+  assert.equal(epub.meta.pages, undefined);
 });

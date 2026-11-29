@@ -66,5 +66,5 @@ export async function readPdf(pdfjs: any, bytes: Uint8Array, fileName: string, o
     if (typeof info.Author === 'string') author = info.Author.trim();
   } catch {}
   await pdf.destroy?.();
-  return {title, author, chapters};
+  return {title, author, chapters, pages: pageStart.length};
 }
