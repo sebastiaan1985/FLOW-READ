@@ -6,6 +6,7 @@ import {useApp} from '../state/AppProvider';
 import {bookProgress, chapterAt, nextPortion, wordsBefore, type BookContent} from '../state/books';
 import {loadBookContent} from '../state/bookStore';
 import {READING_MODES} from './LibraryEditor';
+import {SettingToggle} from './LibraryScreens';
 import type {AppActions} from '../types';
 
 function timeLeft(words: number, wpm: number) {
@@ -65,6 +66,7 @@ export function BookScreen({bookId, initialMode, actions, onBack}: {bookId: stri
       <Choice label="Leesvorm" value={mode} options={READING_MODES.map(m => ({value: m.id, label: m.title}))} onChange={setMode}/>
       <Slider label="Hoe lang wil je lezen?" value={minutes} min={1} max={100} step={1} unit={minutes === 1 ? 'minuut' : 'minuten'} onChange={setMinutes} hint={`Ongeveer ${(state.targetWpm * minutes).toLocaleString('nl-NL')} woorden op jouw oefentempo.`}/>
       {portion && <View style={s.preview}><T variant="caption">Je begint bij</T><T numberOfLines={3} style={{fontSize: 15, lineHeight: 23}}>{content.paragraphs[portion.from]}</T><T variant="caption">{portion.ends[portion.ends.length - 1].toLocaleString('nl-NL')} woorden in deze sessie</T></View>}
+      <SettingToggle title="Af en toe checken of ik er nog bij ben" description={state.prefs.bookChecks?'Om de paar minuten een korte vraag. Zet uit als je gewoon lekker wilt doorlezen.':'Uit: je leest zonder onderbreking door.'} value={state.prefs.bookChecks} onChange={bookChecks => updatePrefs({bookChecks})}/>
       <T variant="caption">Je bladwijzer schuift op tot waar je bent gekomen, ook als je eerder stopt.</T>
     </Card>}
 
