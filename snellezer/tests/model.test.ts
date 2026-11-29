@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {appendSession,dateKey,deriveStats,hydrate,initialState} from '../src/state/model.ts';
+import {appendSession,cleanPrefs,dateKey,deriveStats,hydrate,initialState} from '../src/state/model.ts';
 import type {SessionResult} from '../src/types.ts';
 const sample:SessionResult={id:'one',exerciseId:'reading',skill:'begrip',wpm:210,comprehension:100,words:150,durationSeconds:43,date:'2026-09-20T10:00:00',xp:30};
 test('start without fabricated results',()=>{const s=deriveStats(initialState);assert.equal(s.averageWpm,0);assert.equal(s.comprehension,null);assert.equal(s.streak,0);assert.equal(s.totalXP,0);});
@@ -18,4 +18,11 @@ test('a profile photo survives a reload, but a broken or huge one is dropped',()
   assert.equal(hydrate(JSON.stringify({profile:{name:'Sam',photo:'javascript:alert(1)'}})).profile.photo,undefined);
   assert.equal(hydrate(JSON.stringify({profile:{name:'Sam',photo:'data:image/jpeg;base64,'+'A'.repeat(300000)}})).profile.photo,undefined);
   assert.equal(hydrate(JSON.stringify({profile:{name:'Sam',photo}})).profile.name,'Sam');
+});
+
+test('boek-checks staan standaard aan en blijven uit als je ze uitzet', () => {
+  assert.equal(cleanPrefs(undefined).bookChecks, true);
+  assert.equal(cleanPrefs({}).bookChecks, true);
+  assert.equal(cleanPrefs({bookChecks: false}).bookChecks, false);
+  assert.equal(cleanPrefs({bookChecks: 'nee'}).bookChecks, true);
 });

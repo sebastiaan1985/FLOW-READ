@@ -8,7 +8,7 @@ export const initialState:AppState = {
  profile:{name:'',ageGroup:'adult',goal:'pleasure',onboardingComplete:false},
  settings:{enabled:false,font:'standard',fontSize:20,letterSpacing:0,wordSpacing:0,lineHeight:1.7,overlay:'none',overlayOpacity:20,background:'white',bionic:false,syllables:false,lineGuide:false},
  sessions:[],texts:[],targetWpm:200,kidsMode:false,baseline:null,tempoStreak:0,reminder:{enabled:false,hour:19,minute:0},topTechniques:[],installHintDismissed:false,appearance:'auto',books:[],
- prefs:{flashMs:null,spread:null,readMinutes:10,eyeSpeed:null,goalWpm:null},celebrated:[],answerStreak:{current:0,best:0},
+ prefs:{flashMs:null,spread:null,readMinutes:10,eyeSpeed:null,goalWpm:null,bookChecks:true},celebrated:[],answerStreak:{current:0,best:0},
 };
 export const dateKey=(date:Date|string=new Date())=>{const d=typeof date==='string'?new Date(date):date;return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 export function shiftDay(offset:number,now=new Date()){const d=new Date(now);d.setDate(d.getDate()+offset);return dateKey(d);}
@@ -48,7 +48,7 @@ export function appendSession(state:AppState,session:SessionResult,decision?:Tem
 }
 const num=(v:any,lo:number,hi:number)=>Number.isFinite(v)?Math.max(lo,Math.min(hi,Math.round(v))):null;
 /** Bewaarde oefenvoorkeuren, binnen veilige grenzen. */
-export function cleanPrefs(p:any):AppState['prefs']{const x=p&&typeof p==='object'?p:{};return {flashMs:num(x.flashMs,60,1500),spread:num(x.spread,20,95),readMinutes:num(x.readMinutes,1,100)??10,eyeSpeed:num(x.eyeSpeed,1,10),goalWpm:num(x.goalWpm,60,1500)};}
+export function cleanPrefs(p:any):AppState['prefs']{const x=p&&typeof p==='object'?p:{};return {flashMs:num(x.flashMs,60,1500),spread:num(x.spread,20,95),readMinutes:num(x.readMinutes,1,100)??10,eyeSpeed:num(x.eyeSpeed,1,10),goalWpm:num(x.goalWpm,60,1500),bookChecks:x.bookChecks!==false};}
 const validQuestion=(q:any):q is Question=>q&&typeof q.question==='string'&&Array.isArray(q.options)&&q.options.length>=2&&q.options.every((o:any)=>typeof o==='string')&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length;
 export function hydrate(raw:string|null):AppState {
  if(!raw)return initialState;

@@ -36,7 +36,7 @@ Project `hmxrwvxfmhsfgfubcpwb` (EU). Tabel `public.waitlist` voor het aanmeldfor
 - Tekstbibliotheek: `textPool`/`libraryFor` in `src/data/content.ts`; tekstkiezer `src/components/TextPicker.tsx` in elke oefening met tekst. Eigen teksten zonder vragen krijgen invulvragen (`src/state/questions.ts`).
 - Voortgang en beloningen: `src/state/progress.ts` (dag 1 tegenover dag 28, records met begrip, levels, reeksniveaus, bonus-XP); vieringen in `src/components/Celebration.tsx`; uitdagingen in `src/data/challenges.ts`.
 - Oogtraining: `src/components/EyeStage.tsx` (patronen, versnellen, focuswissel) en `RelaxStage.tsx` (20/20/20, palming). Perifeer zien: `PeripheralStage.tsx` + fixeren/flitsen/vragen in `TrainingScreen.tsx`.
-- Oefenvoorkeuren (flitstijd, afstand, leestijd 1–100, streefdoel) staan in `state.prefs`; gevierde mijlpalen in `state.celebrated`.
+- Oefenvoorkeuren (flitstijd, afstand, leestijd 1–100, streefdoel, `bookChecks`: aandachtchecks bij je eigen boek aan/uit) staan in `state.prefs`; gevierde mijlpalen in `state.celebrated`.
 - Specificatie: *Snellezer Master Ontwikkelinstructies v1.1* (aangeleverd door de gebruiker); de traceability-lijst R01–R51 staat in de PR van oktober 2026.
 
 ## Beveiliging (audit november 2026)
