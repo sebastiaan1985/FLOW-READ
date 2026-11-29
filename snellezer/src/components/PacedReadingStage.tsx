@@ -1,16 +1,19 @@
-import React,{useMemo} from 'react';
+import React,{useMemo,useState} from 'react';
 import {View,Text,useWindowDimensions} from 'react-native';
 import {T} from './UI';
 import {ReadingText} from './ReadingText';
 import {colors,fonts,ui,themed,readingIsDark,readingInk,readingAccent} from '../design';
 import type {ReadingSettings,ExerciseMode} from '../types';
-import {fixationWindow,recognitionIndex,phraseLength} from './trainingModel';
+import {fixationWindow,recognitionIndex,phraseLength,flowPages} from './trainingModel';
 
 /**
  * Het leesvlak van de tempo-oefeningen. Het tekent alleen opnieuw als de woorden of de plek veranderen,
  * niet bij elke tik van de klok, zodat woordgroepen zonder haperen wisselen.
  */
-export const PacedReadingStage=React.memo(function PacedReadingStage({mode,words,cursor,chunk,settings,wide,groupTarget}:{mode:ExerciseMode;words:string[];cursor:number;chunk:number;settings:ReadingSettings;wide:boolean;groupTarget?:number}) {
+export const PacedReadingStage=React.memo(function PacedReadingStage({mode,words,cursor,chunk,settings,wide,groupTarget,breaks}:{mode:ExerciseMode;words:string[];cursor:number;chunk:number;settings:ReadingSettings;wide:boolean;groupTarget?:number;/** Woordnummers waar een nieuwe alinea begint (alleen voor Rustig ritme). */breaks?:number[]}) {
+  const [area,setArea]=useState<{w:number;h:number}|null>(null);
+  // Rustig ritme vult eerst ruim en meet dan; loopt de tekst over de rand, dan passen er wat minder tekens op een regel.
+  const [shrink,setShrink]=useState(1);
   const dark=readingIsDark(settings);
   const ink=readingInk(settings);
   const accent=readingAccent(settings);
@@ -34,15 +37,21 @@ export const PacedReadingStage=React.memo(function PacedReadingStage({mode,words
     </View>;
   }
   if(mode==='flow') {
-    // Een gewone bladzijde. De markering is zacht en gewoon van gewicht; wat je las blijft staan, iets lichter.
+    // Een gewone bladzijde met alinea's en koppen. De markering is zacht en gewoon van gewicht; wat je las blijft staan, iets lichter.
+    // De bladzijde wordt gevuld op basis van de gemeten ruimte, zodat hij het scherm vult zonder dat er tekst wegvalt.
     const body=settings.enabled?settings.fontSize:wide?23:20;
-    const lines=Math.max(5,Math.floor((screenHeight-(wide?300:340))/(body*1.8))),perLine=room/(body*.52*6.4);
-    const pageSize=Math.max(20,Math.floor(lines*perLine*.95)),pageStart=Math.floor(cursor/pageSize)*pageSize;
-    const page=words.slice(pageStart,pageStart+pageSize);
-    return <View style={{width:'100%',gap:16}}><Text style={{fontFamily:settings.enabled&&settings.font==='dyslexic'?fonts.dyslexic:fonts.body,fontSize:body,lineHeight:body*1.8,color:ink}}>{page.map((word,i)=>{
-      const index=pageStart+i,active=index>=cursor&&index<cursor+chunk;
-      return <Text key={index} style={{opacity:index<cursor?.5:1,backgroundColor:active?(dark?'#1F3A33':'#E3EFE8'):'transparent',borderRadius:4}}>{word}{i<page.length-1?' ':''}</Text>;
-    })}</Text></View>;
+    const line=body*1.8,gap=Math.round(body*.7);
+    const font=settings.enabled&&settings.font==='dyslexic'?fonts.dyslexic:fonts.body;
+    // Gemiddelde letterbreedte: Figtree is smal, OpenDyslexic breed. Liever een regel te weinig dan tekst die wegvalt.
+    const charWidth=font===fonts.dyslexic?.58:.44;
+    const pages=area?flowPages(words,breaks??[],{charsPerLine:Math.max(12,Math.floor(area.w/(body*charWidth)*shrink)),lines:Math.max(4,Math.floor(area.h/line)),gapLines:gap/line}):null;
+    const page=pages?.find(p=>cursor>=p.from&&cursor<p.to)??pages?.[pages.length-1];
+    return <View style={{width:'100%',flex:1,minHeight:200}} onLayout={e=>{const {width:w,height:h}=e.nativeEvent.layout;if(!area||Math.abs(area.w-w)>2||Math.abs(area.h-h)>2){setArea({w,h});setShrink(1);}}}>
+      <View onLayout={e=>{if(area&&e.nativeEvent.layout.height>area.h+1&&shrink>.6)setShrink(v=>v*.94);}}>{page&&page.paragraphs.map(par=><Text key={par.from} style={{fontFamily:par.heading?fonts.strong:font,fontSize:par.heading?body+2:body,lineHeight:line,color:ink,marginBottom:gap}}>{words.slice(par.from,par.to).map((word,i)=>{
+        const index=par.from+i,active=index>=cursor&&index<cursor+chunk;
+        return <Text key={index} style={{opacity:index<cursor?.5:1,backgroundColor:active?(dark?'#1F3A33':'#E3EFE8'):'transparent',borderRadius:4}}>{word}{index<par.to-1?' ':''}</Text>;
+      })}</Text>)}</View>
+    </View>;
   }
   if(mode==='forward') {
     const pageSize=chunk*8,pageStart=Math.floor(cursor/pageSize)*pageSize;

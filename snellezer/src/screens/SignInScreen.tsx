@@ -51,7 +51,7 @@ export function SignInScreen() {
           <View style={{flex: 1, justifyContent: 'center', gap: 14, paddingVertical: 32, maxWidth: 520}}>
             <T variant="eyebrow" color={brand.dot}>28 DAGEN · 10 MINUTEN PER DAG</T>
             <T variant="display" color="#FFFFFF" style={{fontSize: wide ? 56 : 42, lineHeight: wide ? 62 : 48}}>Lees sneller.{'\n'}Onthoud meer.</T>
-            <T color="rgba(255,255,255,0.82)" style={{fontSize: 17, lineHeight: 26}}>Log in, dan staat je leesplek klaar met jouw naam. Het duurt maar een paar tellen.</T>
+            <T color="rgba(255,255,255,0.82)" style={{fontSize: 17, lineHeight: 26}}>Log in, dan staat je leesplek klaar met jouw naam. Of begin meteen, zonder account.</T>
           </View>
           <View style={[s.panel, wide && {alignSelf: 'center', width: 440}]}>
             {appleReady && (
@@ -116,5 +116,5 @@ const s = StyleSheet.create({
   brand: {flexDirection: 'row', alignItems: 'center', gap: 12},
   panel: {backgroundColor: '#FFFFFF', borderRadius: 28, padding: 22, gap: 12, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 30, shadowOffset: {width: 0, height: 12}, elevation: 8},
   provider: {height: 54, borderRadius: 16, borderWidth: 1.5, borderColor: '#DADCE0', backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12},
-  skip: {minHeight: 48, alignItems: 'center', justifyContent: 'center'},
+  skip: {minHeight: 54, borderRadius: 16, borderWidth: 1.5, borderColor: '#DADCE0', alignItems: 'center', justifyContent: 'center'},
 });

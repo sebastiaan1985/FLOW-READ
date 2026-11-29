@@ -1,6 +1,6 @@
 # Snellezer — release
 
-Stand: 22 september 2026, branch `design-snellezer`.
+Stand: 29 november 2026, branch `design-snellezer`. Klaar voor de eerste TestFlight-build; wat nog moet staat onder *Voor het indienen*.
 
 ## Wat er in de MVP zit
 
@@ -10,7 +10,7 @@ Stand: 22 september 2026, branch `design-snellezer`.
 | Curriculum | 28 lessen in 4 weken (`src/data/lessons.ts`), hermetingen op dag 7, 14, 21 en 28, eindmeting tegen dag 1. Na dag 28 herhaal je de lessen |
 | Oefeningen | 21 oefeningen, waaronder Rustig ritme (een gewone bladzijde met een zachte markering per zinsdeel op jouw tempo, ook voor eigen tekst en boeken), Innerlijke stem (een lichtere binnenstem op een metronoom of met nadruk op kernwoorden) en Skimmen & previewing. Chunks, fixatie, vooruit lezen en woord voor woord hebben elk een eigen weergave. Woordgroepen worden per zinsdeel geknipt (de oude man | liep langzaam | naar de haven), niet per vast aantal woorden. Bij lange teksten en boeken vraagt de app om de 75 seconden of je er nog bij was, en laat na afloop zien hoe vaak je afdwaalde. Oogbeweging, Leesritme en Oogontspanning staan apart onder Extra. Lange teksten groeien mee van Starter via Gevorderd naar Expert |
 | Leesinstellingen | Dyslexielettertype (OpenDyslexic), lettergrootte, letter-, woord- en regelafstand, achtergrond, kleurfilter, woordbegin benadrukken, woorddelen in kleur en regelgids. Voor de hele app |
-| Inhoud | 351 teksten: 220 korte teksten voor volwassenen en tieners, 30 lange teksten (10 per niveau), 10 meetteksten en 91 kinderteksten, allemaal met begripsvragen. De meetteksten voor begintest en hermetingen zijn gelijkwaardig: 400 tot 500 woorden, vergelijkbare zins- en woordlengte, 5 vragen en een onderwerp dat niet ook als oefentekst voorkomt. Een test bewaakt dat. Een tekst komt pas terug als je de rest hebt gelezen. Met Andere tekst wissel je tijdens een oefening van tekst; de ronde begint dan opnieuw en telt niet mee |
+| Inhoud | Ruim 450 teksten (sinds de ontwikkelinstructie v1.1 kwamen er 104 bij). Basis: 220 korte teksten voor volwassenen en tieners, 30 lange teksten (10 per niveau), 10 meetteksten en 91 kinderteksten, allemaal met begripsvragen. De meetteksten voor begintest en hermetingen zijn gelijkwaardig: 400 tot 500 woorden, vergelijkbare zins- en woordlengte, 5 vragen en een onderwerp dat niet ook als oefentekst voorkomt. Een test bewaakt dat. Een tekst komt pas terug als je de rest hebt gelezen. Met Andere tekst wissel je tijdens een oefening van tekst; de ronde begint dan opnieuw en telt niet mee |
 | Onderbouwd | De lessen volgen het leesonderzoek: je binnenstem wordt lichter, niet stil; alleen onnodig terugspringen wordt afgeleerd; perifeer zien wordt eerlijk uitgelegd; in plaats van het S-patroon leer je drie versnellingen (tempo per doel) |
 | Eerlijk meten | Te snelle metingen worden geweigerd. Een begintest met minder dan 60% begrip telt pas na één rustigere herkansing, zodat je vertrekpunt klopt. Volledige XP, lessen en records pas vanaf 67% begrip. Herlezen op dezelfde dag levert minder op. Het doeltempo gaat omlaag onder 70% begrip en omhoog na twee keer minstens 80%. De antwoorden worden per tekst gehusseld en het goede antwoord valt niet op door zijn lengte; tests bewaken dat. Dwaal je bij de aandachtchecks vaker af dan je meeleest, dan gaat het tempo een stap omlaag. Na elke ronde staat in één zin wat er met je tempo gebeurde en waarom |
 | Voortgang | Effectief leestempo (tempo × begrip) met je nulmeting als stippellijn, meetmomenten, en in gewone taal wat je groei betekent (tempo en begrip los) |
@@ -18,8 +18,8 @@ Stand: 22 september 2026, branch `design-snellezer`.
 | Boeken en PDF's | Op Vandaag staat elke dag je boek klaar: na de oefeningen lees je tien minuten verder in de leesvorm die bij de les past (nooit woord voor woord). Zonder boek nodigt de app uit er een toe te voegen. Importeer een e-book (EPUB) of PDF. De tekst wordt op het apparaat uitgelezen, met hoofdstukken (uit de EPUB, de PDF-inhoudsopgave of koppen in grote letters). Je leest in porties van 5 tot 20 minuten in elke leesvorm, en een bladwijzer houdt bij waar je bent. E-books met DRM en gescande PDF's (alleen afbeeldingen) worden geweigerd met uitleg. PDF en EPUB werken in de webversie en in de app. In de app leest een onzichtbare webview met dezelfde PDF-lezer (pdf.js) de PDF uit, tot 30 MB |
 | Eigen tekst | Plakken, .txt-bestand of een link (alleen openbare https-pagina's), met eigen begripsvragen. Op Android kun je een artikel via Delen rechtstreeks naar de geïnstalleerde webapp sturen |
 | Toegankelijkheid | Leesinstellingen voor dyslexie, donkere modus (automatisch, licht of donker), reduce-motion bij alle animaties, tekst die meeschaalt met de lettergrootte van het apparaat, labels op alle bediening, zachte trillingen als bevestiging (alleen in de app). Een axe-scan (WCAG 2.1 AA) vindt niets op de hoofdschermen, in licht en donker |
-| Privacy | Geen account en geen tracking; alles blijft op het apparaat. Privacyverklaring in de app en op `/privacy.html` |
-| Kwaliteit | Typecheck schoon, 42 unit tests, de iOS- en Android-bundels bouwen (`npx expo export --platform ios --platform android`), `expo prebuild` maakt de native projecten zonder fouten, CI op elke wijziging, en in de browser doorlopen: onboarding, begintest, een volledige lesdag, dag 3–26 en de kindermodus |
+| Privacy | Inloggen met Apple of Google kan, maar hoeft niet; ook dat account blijft op het apparaat. Geen tracking. Privacyverklaring in de app en openbaar op `https://snellezer.com/app-privacy` (gemaakt met `node scripts/site-privacy.mjs <pad naar snellezer-site>`) |
+| Kwaliteit | Typecheck schoon, 65 unit tests, een vangnet dat bij een fout in een scherm een melding met *Opnieuw proberen* toont in plaats van een wit scherm, de iOS- en Android-bundels bouwen (`npx expo export --platform ios --platform android`), `expo prebuild` maakt de native projecten zonder fouten, CI op elke wijziging, en in de browser doorlopen: onboarding, begintest, een volledige lesdag, dag 3–26 en de kindermodus |
 
 ## Web — publiceren
 
@@ -38,6 +38,16 @@ Stand: 22 september 2026, branch `design-snellezer`.
 Pas je iets aan in de privacytekst of de iconen, draai dan eerst `npm run web:extras`. Die opdracht vult `public/` opnieuw.
 
 Nieuwe teksten schrijf je in `scripts/extra/*.json`. Daarna controleert en bundelt `node scripts/add-texts.mjs` ze in `src/data/library-extra.json`. Het script weigert dubbele titels, ontbrekende antwoorden en te korte teksten.
+
+## Testmodus
+
+Met de testmodus staan alle 28 lessen open. Hij werkt alleen in ontwikkeling (`npx expo start`), in de webversie (`?test=1`) en in testbuilds van het EAS-profiel `preview` (dat zet `EXPO_PUBLIC_TEST_MODE=1`). In de store-build (`production`) bestaat hij niet, omdat Apple verborgen functies afkeurt (richtlijn 2.3.1). Zie `src/state/testMode.ts`.
+
+## Voor het indienen
+
+1. Apple Developer-account, `eas init`, `eas build -p ios --profile preview` en op een echte iPhone testen: PDF en EPUB importeren, inloggen met Apple, herinnering, profielfoto, een hele lesdag.
+2. Daarna `eas build -p ios --profile production` en `eas submit -p ios`.
+3. App Store Connect invullen met `store/STORE.md`: privacylabel, leeftijd, categorie Onderwijs (niet de Kids-categorie), screenshots iPhone en iPad, en de notitie voor de controleur.
 
 ## iPhone en Android — publiceren
 
@@ -63,9 +73,9 @@ Voor alleen zelf testen op je iPhone is er Expo Go: `npx expo start` en de QR-co
 
 - **Apple, privacylabel:** "Data Not Collected". Er is geen tracking, dus App Tracking Transparency is niet nodig.
 - **Google Play, gegevensveiligheid:** er worden geen gegevens verzameld of gedeeld. Inloggen met Apple of Google is optioneel en het account (ID, voornaam, e-mail) blijft alleen op het apparaat; er is geen serveraccount, dus een verwijderpagina voor accounts is niet nodig. Uitloggen in Jouw leesplek wist het account.
-- **Privacy-URL:** `https://<jouw-domein>/privacy.html`.
+- **Privacy-URL:** `https://snellezer.com/app-privacy`.
 - **Leeftijd:** 4+ / PEGI 3. Er zijn geen aankopen en geen advertenties.
-- **Teksten, screenshots en feature graphic:** staan klaar in `store/` (zie `store/STORE.md`): naam, subtitel, trefwoorden, korte en lange beschrijving, 7 screenshots voor iPhone 6,7" (1290 × 2796) en Android (1080 × 1920), met en zonder kop, en de Google Play feature graphic (1024 × 500).
+- **Teksten, screenshots en feature graphic:** staan klaar in `store/` (zie `store/STORE.md`): naam, subtitel, trefwoorden, korte en lange beschrijving, 7 screenshots voor iPhone 6,7" (1290 × 2796) en Android (1080 × 1920), met en zonder kop, 5 screenshots voor iPad 13" (2064 × 2752), en de Google Play feature graphic (1024 × 500).
 
 ## Abonnement (voorbereid, nog niet actief)
 

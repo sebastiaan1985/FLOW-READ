@@ -27,9 +27,11 @@ Project `hmxrwvxfmhsfgfubcpwb` (EU). Tabel `public.waitlist` voor het aanmeldfor
 
 - Toestand: `src/state/AppProvider.tsx`, `src/state/model.ts` (lokaal opgeslagen, geen server), regels in `src/state/rules.ts`.
 - Leerweg: 28 lessen in `src/data/lessons.ts`; `pathProgress` opent één les per kalenderdag.
-- **Testmodus**: 7× tikken op de voettekst van *Jouw leesplek*, of `?test=1` in de webversie. Dan staan alle 28 lessen open (knop *Start* per les) en kun je de leerweg resetten.
+- **Testmodus**: 7× tikken op de voettekst van *Jouw leesplek*, of `?test=1` in de webversie. Dan staan alle 28 lessen open (knop *Start* per les) en kun je de leerweg resetten. Werkt alleen in ontwikkeling, op het web en in EAS-`preview`-builds (`src/state/testMode.ts`); niet in de store-build (Apple 2.3.1).
 - Inloggen (`src/screens/SignInScreen.tsx`, `src/state/auth.ts`): Apple op iOS; Google alleen als `EXPO_PUBLIC_GOOGLE_*_CLIENT_ID` gezet is. Account blijft lokaal. Zie `snellezer/AUTH.md`.
 - Teksten toevoegen: `scripts/extra/*.json` + `node scripts/add-texts.mjs`.
+- Rustig ritme: bladzijden met alinea's en koppen via `flowPages` in `src/components/trainingModel.ts`; de pagina wordt gemeten en krimpt alleen als tekst overloopt.
+- Vangnet: `src/components/ErrorBoundary.tsx` rond de hele app.
 - Tempo: één besluit `decideTempo` in `src/state/rules.ts` (grenzen in `TEMPO`); de melding én de volgende oefening gebruiken dat besluit. Tempo-push: `pushPlan` past de sprint aan op het gemeten effect.
 - Tekstbibliotheek: `textPool`/`libraryFor` in `src/data/content.ts`; tekstkiezer `src/components/TextPicker.tsx` in elke oefening met tekst. Eigen teksten zonder vragen krijgen invulvragen (`src/state/questions.ts`).
 - Voortgang en beloningen: `src/state/progress.ts` (dag 1 tegenover dag 28, records met begrip, levels, reeksniveaus, bonus-XP); vieringen in `src/components/Celebration.tsx`; uitdagingen in `src/data/challenges.ts`.
@@ -57,8 +59,6 @@ npm run build:web
 ## Openstaand
 
 - iOS/Android-builds via EAS (`eas.json` staat er); Apple Developer- en Google Play-account worden geregeld door de gebruiker.
-- Rustig ritme: hoofdstuktitel van een e-book plakt aan de eerste zin en alineagrenzen verdwijnen (`htmlToParagraphs` + flow-weergave).
-- De leespagina in Rustig ritme vult maar ongeveer half het scherm.
-- Store-materiaal: privacyverklaring voor de app als URL, screenshots, beschrijving, leeftijdsclassificatie.
+- Store-materiaal staat klaar in `snellezer/store/` (ook iPad 13"); privacy-URL van de app: `https://snellezer.com/app-privacy` (`scripts/site-privacy.mjs`). Rest: invullen in App Store Connect (zie `snellezer/RELEASE.md`, *Voor het indienen*).
 - Officiële store-badges op site en in de explainer-video zodra de app live is.
 - Abonnement (~€2/maand) en *Aankopen herstellen*: gegevenslaag staat klaar in `src/state/entitlement.ts`, store-koppeling volgt als de accounts er zijn (zie `snellezer/RELEASE.md`).

@@ -7,6 +7,7 @@
 | `screenshots/iphone-6.7-*.png` | 1290 × 2796 | App Store, iPhone 6,7" (Apple schaalt dit ook voor kleinere iPhones) |
 | `screenshots/android-*.png` | 1080 × 1920 | Google Play, telefoon |
 | `screenshots-met-tekst/` | zelfde formaten | Dezelfde schermen met een kop erboven: dit werkt in de stores meestal beter |
+| `screenshots/ipad-13-*.png` | 2064 × 2752 | App Store, iPad 13" (verplicht, omdat de app ook op iPad werkt) |
 | `google-play-feature-graphic.png` | 1024 × 500 | Google Play, verplichte feature graphic |
 
 Volgorde: 1 Vandaag, 2 de les, 3 woordgroepen, 4 perifeer zien, 5 voortgang, 6 Dyslexie Leeslab, 7 je eigen boek.
@@ -16,12 +17,15 @@ Het app-icoon voor Google Play (512 × 512) maak je uit `assets/icon.png` (1024 
 
 - **Naam** (max. 30): Snellezer
 - **Subtitel** (max. 30): Sneller lezen, met begrip
-- **Promotietekst** (max. 170): Elke dag één techniek, een paar minuten. Met een eerlijke meting van je leestempo én je begrip, en je eigen e-books en PDF’s. Zonder account.
+- **Promotietekst** (max. 170): Elke dag één techniek, een paar minuten. Met een eerlijke meting van je leestempo én je begrip, en je eigen e-books en PDF’s. Inloggen hoeft niet.
 - **Trefwoorden** (max. 100, komma’s zonder spaties): snellezen,lezen,leestempo,begrip,studeren,dyslexie,concentratie,focus,e-book,pdf,leren,training
 - **Categorie:** Onderwijs (tweede: Productiviteit)
 - **Leeftijd:** 4+
 - **Privacy:** Data Not Collected
-- **Privacy-URL:** `https://<jouw-domein>/privacy.html`
+- **Privacy-URL:** `https://snellezer.com/app-privacy`
+
+- **Notitie voor de controleur (App Review Information → Notes):**
+  > Snellezer is een leestraining van 28 dagen. Er gaat elke kalenderdag één les open; dat is bewust, zodat je dagelijks een paar minuten oefent. Alle oefeningen staan los open onder Trainen. Inloggen is optioneel (Doorgaan zonder account). Alle gegevens blijven op het apparaat; er is geen server. E-books en PDF's kun je importeren via Trainen → Eigen tekst.
 
 ## Google Play
 
@@ -57,8 +61,8 @@ Zeven lessen die nauwkeurigheid voorop zetten: horen en herkennen, letters scher
 EERLIJK OVER WAT HAALBAAR IS
 Met dagelijks oefenen lezen de meeste mensen 20 tot 40 procent sneller met hetzelfde begrip. Wie duizend woorden per minuut belooft, meet het begrip niet mee. Wij wel.
 
-ZONDER ACCOUNT
-Geen account, geen advertenties, geen tracking. Alles, ook je boeken, blijft op je apparaat.
+GEEN ACCOUNT NODIG
+Inloggen met Apple of Google kan, maar hoeft niet. Geen advertenties, geen tracking. Alles, ook je boeken, blijft op je apparaat.
 
 ## Wat is er nieuw (versie 1.0)
 
