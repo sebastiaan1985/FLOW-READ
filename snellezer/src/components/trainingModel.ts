@@ -52,3 +52,58 @@ export function phraseLength(words: readonly string[], cursor: number, target: n
   }
   return n;
 }
+
+/** Woordnummers waar een nieuwe alinea begint, uit tekst met lege regels tussen alinea's. */
+export function paragraphBreaks(text: string): number[] {
+  const breaks: number[] = [];
+  let at = 0;
+  for (const p of text.split(/\n\s*\n/)) {
+    const n = p.trim().split(/\s+/).filter(Boolean).length;
+    if (!n) continue;
+    if (at > 0) breaks.push(at);
+    at += n;
+  }
+  return breaks;
+}
+
+/** Een korte regel zonder slotteken is een kop (hoofdstuktitel), geen zin. */
+export function looksLikeHeading(words: readonly string[]): boolean {
+  return words.length > 0 && words.length <= 12 && !/[.!?:;,"”’»)…]$/.test(words[words.length - 1]);
+}
+
+export type FlowPage = {from: number; to: number; paragraphs: {from: number; to: number; heading: boolean}[]};
+
+/**
+ * Deelt een tekst op in bladzijden voor Rustig ritme. We schatten per woord hoeveel tekens er op een regel passen
+ * en rekenen de ruimte tussen alinea's mee, zodat een bladzijde het scherm vult maar niet overloopt.
+ * Een kop blijft bij de alinea erna: hij komt nooit als laatste regel onderaan een bladzijde.
+ */
+export function flowPages(words: readonly string[], breaks: readonly number[], fit: {charsPerLine: number; lines: number; gapLines: number}): FlowPage[] {
+  const starts = [0, ...breaks.filter(b => b > 0 && b < words.length)].filter((b, i, a) => i === 0 || b > a[i - 1]);
+  const paras = starts.map((from, i) => {const to = starts[i + 1] ?? words.length; return {from, to, heading: looksLikeHeading(words.slice(from, to))};}).filter(p => p.to > p.from);
+  const pages: FlowPage[] = [];
+  let page: FlowPage = {from: 0, to: 0, paragraphs: []};
+  let used = 0;
+  const flush = () => {if (page.paragraphs.length) {pages.push(page);} page = {from: page.to, to: page.to, paragraphs: []}; used = 0;};
+  for (let pi = 0; pi < paras.length; pi++) {
+    const para = paras[pi];
+    // Een kop onderaan zonder ruimte voor ten minste twee regels erna: dan liever naar de volgende bladzijde.
+    if (para.heading && page.paragraphs.length && used + 1 + fit.gapLines + 2 > fit.lines) flush();
+    let from = para.from, lineChars = 0, lines = 1;
+    for (let i = para.from; i < para.to; i++) {
+      const len = Math.min(words[i].length, fit.charsPerLine);
+      if (lineChars > 0 && lineChars + 1 + len > fit.charsPerLine) {lines++; lineChars = len;} else lineChars += (lineChars ? 1 : 0) + len;
+      if (used + lines > fit.lines) {
+        // De bladzijde is vol: het stuk tot hier gaat mee, de rest van de alinea begint op de volgende.
+        if (i > from) {page.paragraphs.push({from, to: i, heading: para.heading}); page.to = i;}
+        flush();
+        page.from = page.to = i; from = i; lines = 1; lineChars = len;
+      }
+    }
+    page.paragraphs.push({from, to: para.to, heading: para.heading});
+    page.to = para.to;
+    used += lines + fit.gapLines;
+  }
+  if (page.paragraphs.length) pages.push(page);
+  return pages.length ? pages : [{from: 0, to: words.length, paragraphs: [{from: 0, to: words.length, heading: false}]}];
+}
