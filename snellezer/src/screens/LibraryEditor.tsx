@@ -8,11 +8,8 @@ import {colors, fonts, ui,themed} from '../design';
 import {useApp} from '../state/AppProvider';
 import type {AppActions, Question} from '../types';
 import {fetchArticle,ArticleError} from '../state/article';
-import {BookError, buildBook, bookProgress, MAX_BOOK_BYTES, parseEpub} from '../state/books';
-import {saveBookContent} from '../state/bookStore';
-import {parsePdf} from '../state/pdfWeb';
-import {MAX_NATIVE_PDF_BYTES,useNativePdf} from '../state/pdfNative';
-import {createId} from '../state/AppProvider';
+import {bookProgress} from '../state/books';
+import {bookKindOf, useBookImport} from '../state/useBookImport';
 
 export const READING_MODES = [
   {id:'chunks',title:'Woordgroepen',description:'Meerdere woorden in één blik',icon:'text'},
@@ -27,8 +24,8 @@ const emptyQuestion = ():Question => ({question:'',options:['','',''],answer:0})
 
 export function LibraryEditor({actions,initial,onBack=()=>actions.onTab('today')}:{actions:AppActions;initial?:{title:string;text:string;url:string};onBack?:()=>void}) {
   const {state,saveText,deleteText,addBook} = useApp();
-  const nativePdf = useNativePdf();
-  const [bookStatus,setBookStatus] = useState('');
+  const books = useBookImport({onDone:id=>actions.onBook(id),onError:m=>setError(m)});
+  const bookStatus = books.status;
   const wide = useWindowDimensions().width>=760;
   // Een gedeeld artikel: genoeg tekst wordt meteen ingevuld, anders staat de link klaar om op te halen.
   const sharedText = initial ? initial.text.replace(initial.url, '').trim() : '';
@@ -66,8 +63,8 @@ export function LibraryEditor({actions,initial,onBack=()=>actions.onTab('today')
       const result = await DocumentPicker.getDocumentAsync({type:Platform.OS==='web'?['text/plain','application/pdf','application/epub+zip','.epub','.pdf','.txt']:['text/plain','application/pdf','application/epub+zip'],copyToCacheDirectory:true});
       if(!result.canceled){
         const asset=result.assets[0];
-        const kind=/\.epub$/i.test(asset.name)||asset.mimeType==='application/epub+zip'?'epub':/\.pdf$/i.test(asset.name)||asset.mimeType==='application/pdf'?'pdf':'txt';
-        if(kind!=='txt'){await importBook(asset,kind);return;}
+        const kind=bookKindOf(asset);
+        if(kind){await books.importAsset(asset,kind);return;}
         if((asset.size||0)>400000){setError('Kies een tekstbestand kleiner dan 400 KB.');return;}
         const contents=Platform.OS==='web'&&asset.file?await asset.file.text():await new File(asset.uri).text();
         if(contents.length>100000){setError('Dit bestand bevat meer dan 100.000 tekens. Plak een korter deel hieronder.');return;}
@@ -76,33 +73,6 @@ export function LibraryEditor({actions,initial,onBack=()=>actions.onTab('today')
       }
     }catch{setError('Het bestand kon niet worden geopend. Je kunt de tekst ook hieronder plakken.');}
     finally{importing.current=false;setBusy(null);}
-  };
-  /** E-book of PDF: tekst eruit halen, als boek bewaren en meteen openen. */
-  const importBook = async(asset:DocumentPicker.DocumentPickerAsset,kind:'epub'|'pdf') => {
-    if((asset.size||0)>MAX_BOOK_BYTES){setError('Kies een bestand kleiner dan 60 MB.');return;}
-    try {
-      setBookStatus(kind==='pdf'?'PDF openen…':'E-book openen…');
-      const progress=(page:number,pages:number)=>setBookStatus(`Pagina ${page} van ${pages} lezen…`);
-      let parsed;
-      if(kind==='pdf'&&Platform.OS!=='web'){
-        if((asset.size||0)>MAX_NATIVE_PDF_BYTES){setBookStatus('');setError('In de app lezen we PDF’s tot 30 MB. Grotere bestanden kun je in de webversie openen.');return;}
-        parsed=await nativePdf.parse(await new File(asset.uri).base64(),asset.name,progress);
-      }else{
-        const bytes=Platform.OS==='web'&&asset.file?new Uint8Array(await asset.file.arrayBuffer()):await new File(asset.uri).bytes();
-        // Even ademruimte geven, zodat de melding in beeld komt voor het zware werk begint.
-        await new Promise(r=>setTimeout(r,30));
-        parsed=kind==='epub'?parseEpub(bytes):await parsePdf(bytes,asset.name,progress);
-      }
-      const {meta,content}=buildBook(parsed,kind,createId());
-      setBookStatus('Bewaren…');
-      await saveBookContent(meta.id,content);
-      addBook(meta);
-      setBookStatus('');
-      actions.onBook(meta.id);
-    } catch(e){
-      setBookStatus('');
-      setError(e instanceof BookError?e.message:'Dit bestand kon niet worden gelezen. Probeer een ander bestand, of plak de tekst hieronder.');
-    }
   };
   const importUrl = async() => {
     if(importing.current)return;
@@ -116,7 +86,7 @@ export function LibraryEditor({actions,initial,onBack=()=>actions.onTab('today')
     finally{importing.current=false;setBusy(null);}
   };
 
-  return <Screen style={{maxWidth:900}}>{nativePdf.element}
+  return <Screen style={{maxWidth:900}}>{books.element}
     <BackHeader title="Jouw bibliotheek" onBack={onBack}/>
     <Row style={{gap:20}}><Illustration name="eigen-tekst" size={wide?112:85}/><View style={{flex:1,gap:8}}><T variant="title" style={{fontSize:wide?38:29}}>Jouw tekst. Meer eruit halen.</T><T color={ui.muted}>Train met een artikel, studietekst of je eigen verhaal. Ook e-books en PDF's. Alles wat je bewaart blijft op dit apparaat.</T></View></Row>
     <Card style={{gap:16}}><SectionHeading title="Kies je leesvorm"/><View style={styles.modeGrid}>{READING_MODES.map(option=><Pressable key={option.id} accessibilityRole="button" accessibilityLabel={option.title} accessibilityState={{selected:mode===option.id}} onPress={()=>setMode(option.id)} style={[styles.mode,{width:wide?'31.8%':'48%',borderColor:mode===option.id?colors.accent:ui.line,backgroundColor:mode===option.id?ui.forestSoft:colors.bg}]}><Row style={{justifyContent:'space-between'}}><Icon name={option.icon} color={colors.accent} size={20}/>{mode===option.id&&<Icon name="checkcircle" color={colors.accent} size={17}/>}</Row><T variant="label">{option.title}</T><T variant="caption" style={{fontSize:13}}>{option.description}</T></Pressable>)}</View><T variant="caption">Deze leesvorm gebruik je voor je nieuwe én bewaarde teksten. Je tempo stel je in voor je begint.</T></Card>
