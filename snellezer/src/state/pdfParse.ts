@@ -21,6 +21,23 @@ function linesOf(items: TextItem[]): PdfLine[] {
   return lines;
 }
 
+/** De eerste pagina als klein JPEG-plaatje, als omslag. Alleen waar een canvas is (browser en de webview in de app). */
+async function renderCover(page: any): Promise<string | null> {
+  try {
+    if (typeof document === 'undefined') return null;
+    const base = page.getViewport({scale: 1});
+    const viewport = page.getViewport({scale: 360 / base.width});
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(viewport.width); canvas.height = Math.round(viewport.height);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({canvas, canvasContext: ctx, viewport}).promise;
+    const url = canvas.toDataURL('image/jpeg', 0.8);
+    return url.length < 400000 ? url : null;
+  } catch { return null; }
+}
+
 export async function readPdf(pdfjs: any, bytes: Uint8Array, fileName: string, onProgress?: (page: number, pages: number) => void, cMapUrl?: string): Promise<ParsedBook> {
   let pdf: any;
   try {
@@ -30,10 +47,12 @@ export async function readPdf(pdfjs: any, bytes: Uint8Array, fileName: string, o
     throw new BookError('Deze PDF kon niet worden geopend.');
   }
   const pages: PdfLine[][] = [];
+  let cover: string | null = null;
   for (let i = 1; i <= pdf.numPages; i++) {
     const page = await pdf.getPage(i);
     const text = await page.getTextContent();
     pages.push(linesOf(text.items as TextItem[]));
+    if (i === 1) cover = await renderCover(page);
     page.cleanup?.();
     onProgress?.(i, pdf.numPages);
   }
@@ -66,5 +85,5 @@ export async function readPdf(pdfjs: any, bytes: Uint8Array, fileName: string, o
     if (typeof info.Author === 'string') author = info.Author.trim();
   } catch {}
   await pdf.destroy?.();
-  return {title, author, chapters, pages: pageStart.length};
+  return {title, author, chapters, pages: pageStart.length, ...(cover ? {cover: {dataUrl: cover}} : {})};
 }

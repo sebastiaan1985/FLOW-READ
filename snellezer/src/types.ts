@@ -1,5 +1,5 @@
 export type SkillId = 'snelheid' | 'begrip' | 'blikveld' | 'focus';
-export type TabId = 'today' | 'path' | 'train' | 'progress';
+export type TabId = 'today' | 'path' | 'books' | 'train' | 'progress';
 export type ExerciseMode = 'rsvp' | 'chunks' | 'forward' | 'fixation' | 'reading' | 'scan' | 'peripheral' | 'eye' | 'groups' | 'rhythm' | 'relax' | 'paper' | 'wordflash' | 'catcher' | 'sprint' | 'innerstem' | 'skim' | 'flow' | 'push';
 export type Question = { question: string; options: string[]; answer: number };
 export type Audience = 'kids6-9' | 'kids9-12' | 'teens' | 'volwassen';
