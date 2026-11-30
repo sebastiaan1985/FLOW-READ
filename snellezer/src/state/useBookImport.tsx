@@ -4,7 +4,8 @@ import * as DocumentPicker from 'expo-document-picker';
 import {File} from 'expo-file-system';
 import {useApp, createId} from './AppProvider';
 import {BookError, buildBook, MAX_BOOK_BYTES, parseEpub} from './books';
-import {saveBookContent} from './bookStore';
+import {saveBookContent, saveBookCover} from './bookStore';
+import {makeCover} from './cover';
 import {parsePdf} from './pdfWeb';
 import {MAX_NATIVE_PDF_BYTES, useNativePdf} from './pdfNative';
 
@@ -45,6 +46,8 @@ export function useBookImport({onDone, onError}: {onDone: (id: string) => void; 
       const {meta, content} = buildBook(parsed, kind, createId());
       setStatus('Bewaren…');
       await saveBookContent(meta.id, content);
+      const cover = await makeCover(parsed.cover).catch(() => null);
+      if (cover) await saveBookCover(meta.id, cover).catch(() => {});
       addBook(meta);
       setStatus('');
       onDone(meta.id);

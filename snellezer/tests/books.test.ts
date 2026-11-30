@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {strToU8, zipSync} from 'fflate';
-import {BookError, buildBook, chapterAt, htmlToParagraphs, nextPortion, parseEpub, pdfPagesToParagraphs, reachedParagraph, bookProgress, wordsBefore, pagesFor, pagesLabel, WORDS_PER_PAGE} from '../src/state/books.ts';
+import {BookError, buildBook, chapterAt, htmlToParagraphs, nextPortion, parseEpub, pdfPagesToParagraphs, reachedParagraph, bookProgress, wordsBefore, pagesFor, pagesLabel, WORDS_PER_PAGE, findCoverHref} from '../src/state/books.ts';
 
 const lorem = (n:number,w='woord')=>Array.from({length:n},(_,i)=>`${w}${i}`).join(' ')+'.';
 function epub(extra:Record<string,string>={}){
@@ -78,4 +78,25 @@ test('bladzijden: het aantal PDF-pagina\'s komt in de boekgegevens', () => {
   assert.equal(meta.pages, 12);
   const epub = buildBook({title: 'T', author: '', chapters: [{title: 'Een', paragraphs: ['Een twee drie vier vijf.']}]}, 'epub', 'y');
   assert.equal(epub.meta.pages, undefined);
+});
+
+test('omslag: de juiste afbeelding uit de OPF', () => {
+  const item = (id: string, href: string, type = 'image/jpeg', props = '') => `<item id="${id}" href="${href}" media-type="${type}"${props ? ` properties="${props}"` : ''}/>`;
+  // EPUB 3: properties="cover-image" wint.
+  assert.deepEqual(findCoverHref(`<manifest>${item('a', 'img/a.jpg')}${item('c', 'img/omslag.png', 'image/png', 'cover-image')}</manifest>`), {href: 'img/omslag.png', type: 'image/png'});
+  // EPUB 2: <meta name="cover" content="id">.
+  assert.deepEqual(findCoverHref(`<metadata><meta content="pic7" name="cover"/></metadata><manifest>${item('a', 'img/a.jpg')}${item('pic7', 'img/7.jpg')}</manifest>`), {href: 'img/7.jpg', type: 'image/jpeg'});
+  // Anders op naam; een xhtml-omslagpagina telt niet.
+  assert.deepEqual(findCoverHref(`<manifest>${item('cover', 'cover.xhtml', 'application/xhtml+xml')}${item('x', 'images/Cover.jpeg')}</manifest>`), {href: 'images/Cover.jpeg', type: 'image/jpeg'});
+  assert.equal(findCoverHref(`<manifest>${item('a', 'img/a.jpg')}</manifest>`), null);
+});
+
+test('omslag: alleen het omslagplaatje wordt uitgepakt, met een grens', () => {
+  const opf = `<package><metadata><dc:title>Met omslag</dc:title><meta name="cover" content="c"/></metadata><manifest><item id="h" href="h.xhtml" media-type="application/xhtml+xml"/><item id="c" href="img/c.jpg" media-type="image/jpeg"/><item id="o" href="img/ander.jpg" media-type="image/jpeg"/></manifest><spine><itemref idref="h"/></spine></package>`;
+  const file = zipSync({'mimetype': strToU8('application/epub+zip'), 'META-INF/container.xml': strToU8('<container><rootfiles><rootfile full-path="OEBPS/content.opf"/></rootfiles></container>'),
+    'OEBPS/content.opf': strToU8(opf), 'OEBPS/h.xhtml': strToU8(`<html><body><p>${'woord '.repeat(60)}</p></body></html>`), 'OEBPS/img/c.jpg': new Uint8Array([1, 2, 3]), 'OEBPS/img/ander.jpg': new Uint8Array([9])});
+  const b = parseEpub(file);
+  assert.ok(b.cover && 'bytes' in b.cover);
+  assert.deepEqual([...(b.cover as {bytes: Uint8Array}).bytes], [1, 2, 3]);
+  assert.equal(parseEpub(epub()).cover, undefined, 'een niet-bestaande omslag geeft geen fout');
 });

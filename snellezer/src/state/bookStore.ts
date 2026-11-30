@@ -45,8 +45,28 @@ export async function loadBookContent(id: string): Promise<BookContent | null> {
 
 export async function deleteBookContent(id: string): Promise<void> {
   try {
-    if (Platform.OS === 'web') { await idb('readwrite', s => s.delete(id)); return; }
+    if (Platform.OS === 'web') { await idb('readwrite', s => s.delete(id)); await idb('readwrite', s => s.delete(coverKey(id))); return; }
     const file = fileFor(id);
     if (file.exists) file.delete();
+    const cover = coverFile(id);
+    if (cover.exists) cover.delete();
   } catch {}
+}
+
+/* De omslag staat los van de tekst, zodat de boekenkast snel laadt zonder hele boeken in te lezen. */
+const coverKey = (id: string) => `omslag-${id}`;
+const coverFile = (id: string) => new File(Paths.document, `omslag-${id.replace(/[^a-z0-9-]/gi, '')}.txt`);
+
+export async function saveBookCover(id: string, dataUrl: string): Promise<void> {
+  if (Platform.OS === 'web') { await idb('readwrite', s => s.put(dataUrl, coverKey(id))); return; }
+  const file = coverFile(id);
+  if (!file.exists) file.create();
+  file.write(dataUrl);
+}
+
+export async function loadBookCover(id: string): Promise<string | null> {
+  try {
+    const v = Platform.OS === 'web' ? await idb<string | undefined>('readonly', s => s.get(coverKey(id))) : (coverFile(id).exists ? await coverFile(id).text() : undefined);
+    return typeof v === 'string' && v.startsWith('data:image/') ? v : null;
+  } catch { return null; }
 }

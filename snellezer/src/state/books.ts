@@ -18,7 +18,22 @@ export type BookMeta = {
   /** Aantal pagina's van de PDF zelf; bij e-books rekenen we met een gewone boekbladzijde. */
   pages?: number;
 };
-export type ParsedBook = {title: string; author: string; chapters: {title: string; paragraphs: string[]}[]; pages?: number};
+/** Omslag zoals hij uit het bestand komt: de afbeelding uit een EPUB, of een al getekende eerste pagina van een PDF. */
+export type RawCover = {bytes: Uint8Array; type: string} | {dataUrl: string};
+export type ParsedBook = {title: string; author: string; chapters: {title: string; paragraphs: string[]}[]; pages?: number; cover?: RawCover};
+
+/** Grootste omslagafbeelding die we uit een EPUB halen. */
+export const MAX_COVER_BYTES = 8 * 1024 * 1024;
+
+/** Zoekt in de OPF welk bestand de omslag is: eerst EPUB 3 (cover-image), dan EPUB 2 (meta name=cover), dan op naam. */
+export function findCoverHref(opf: string): {href: string; type: string} | null {
+  const items = (opf.match(/<item\b[^>]*>/gi) ?? []).map(tag => ({id: attr(tag, 'id'), href: attr(tag, 'href'), type: attr(tag, 'media-type'), props: attr(tag, 'properties')}));
+  const images = items.filter(i => /^image\/(jpe?g|png|gif|webp)$/i.test(i.type));
+  const metaId = opf.match(/<meta\b[^>]*name\s*=\s*["']cover["'][^>]*>/i)?.[0];
+  const byMeta = metaId ? images.find(i => i.id === attr(metaId, 'content')) : undefined;
+  const hit = images.find(i => /(^|\s)cover-image(\s|$)/.test(i.props)) ?? byMeta ?? images.find(i => /cover/i.test(i.id) || /cover/i.test(i.href));
+  return hit ? {href: hit.href, type: hit.type} : null;
+}
 
 /** Woorden op een gemiddelde bladzijde van een gedrukt boek (een roman heeft er zo'n 250 tot 300). */
 export const WORDS_PER_PAGE = 275;
@@ -120,6 +135,18 @@ export function parseEpub(bytes: Uint8Array): ParsedBook {
   const base = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/')) : '';
   const title = clean(opf.match(/<dc:title[^>]*>([\s\S]*?)<\/dc:title>/i)?.[1] ?? '') || 'Mijn boek';
   const author = clean(opf.match(/<dc:creator[^>]*>([\s\S]*?)<\/dc:creator>/i)?.[1] ?? '');
+  // De omslag: alleen dat ene plaatje uitpakken, met een eigen grens. Lukt het niet, dan krijgt het boek een getekende omslag.
+  let cover: RawCover | undefined;
+  const coverRef = findCoverHref(opf);
+  if (coverRef) {
+    let href = coverRef.href;
+    try { href = decodeURIComponent(href); } catch {}
+    const coverPath = resolvePath(base, href);
+    try {
+      const found = unzipSync(bytes, {filter: f => f.name === coverPath && f.originalSize <= MAX_COVER_BYTES})[coverPath];
+      if (found?.length) cover = {bytes: found, type: coverRef.type};
+    } catch {}
+  }
   const manifest = new Map<string, {href: string; type: string}>();
   for (const tag of opf.match(/<item\b[^>]*>/gi) ?? []) manifest.set(attr(tag, 'id'), {href: attr(tag, 'href'), type: attr(tag, 'media-type')});
   const spine = (opf.match(/<itemref\b[^>]*>/gi) ?? []).map(tag => attr(tag, 'idref'));
@@ -137,7 +164,7 @@ export function parseEpub(bytes: Uint8Array): ParsedBook {
     chapters.push({title: headingOf(html) || `Hoofdstuk ${chapters.length + 1}`, paragraphs});
   }
   if (!chapters.length) throw new BookError('In dit e-book is geen leesbare tekst gevonden.');
-  return {title, author, chapters};
+  return {title, author, chapters, ...(cover ? {cover} : {})};
 }
 
 /**

@@ -6,6 +6,7 @@ import {useApp} from '../state/AppProvider';
 import {bookProgress, chapterAt, nextPortion, pagesFor, pagesLabel, wordsBefore, type BookContent} from '../state/books';
 import {loadBookContent} from '../state/bookStore';
 import {READING_MODES} from './LibraryEditor';
+import {BookCover, forgetCover} from '../components/BookCover';
 import {SettingToggle} from './LibraryScreens';
 import type {AppActions} from '../types';
 
@@ -47,11 +48,14 @@ export function BookScreen({bookId, initialMode, actions, onBack}: {bookId: stri
   const footer = content && !finished && portion ? <Button title={`Lees verder · ${minutes} min`} icon="play" onPress={start}/> : undefined;
   return <Screen style={{maxWidth: 760}} footer={footer}>
     <BackHeader title="Jouw boek" onBack={onBack}/>
-    <View style={{gap: 8}}>
-      <Row><Pill label={meta.format === 'pdf' ? 'PDF' : 'E-BOOK'} icon="book"/>{finished && <Pill label="UITGELEZEN" icon="check"/>}</Row>
-      <T variant="title" style={{fontSize: 30, lineHeight: 36}}>{meta.title}</T>
-      {!!meta.author && <T color={ui.muted}>{meta.author}</T>}
-    </View>
+    <Row style={{alignItems: 'flex-end', gap: 18}}>
+      <BookCover id={meta.id} title={meta.title} author={meta.author} width={96}/>
+      <View style={{flex: 1, gap: 8}}>
+        <Row style={{flexWrap: 'wrap'}}><Pill label={meta.format === 'pdf' ? 'PDF' : 'E-BOOK'} icon="book"/>{finished && <Pill label="UITGELEZEN" icon="check"/>}</Row>
+        <T variant="title" style={{fontSize: 26, lineHeight: 32}} numberOfLines={4}>{meta.title}</T>
+        {!!meta.author && <T color={ui.muted}>{meta.author}</T>}
+      </View>
+    </Row>
     <Card style={{gap: 12, backgroundColor: ui.forestSoft, borderWidth: 0}}>
       <Row style={{justifyContent: 'space-between'}}><T variant="label">{Math.round(progress * 100)}% gelezen</T><T variant="caption">{meta.words.toLocaleString('nl-NL')} woorden · {Math.max(1, Math.round(pagesFor(meta, meta.words))).toLocaleString('nl-NL')} blz.</T></Row>
       <ProgressBar value={progress}/>
@@ -85,7 +89,7 @@ export function BookScreen({bookId, initialMode, actions, onBack}: {bookId: stri
     </Card>}
 
     <Card style={{gap: 12}}>
-      {confirm ? <><T variant="label">Dit boek en je bladwijzer verwijderen?</T><Row><Button title="Bewaren" onPress={() => setConfirm(false)} style={{flex: 1}}/><Button title="Verwijderen" secondary onPress={() => { deleteBook(meta.id); onBack(); }} style={{flex: 1}}/></Row></>
+      {confirm ? <><T variant="label">Dit boek en je bladwijzer verwijderen?</T><Row><Button title="Bewaren" onPress={() => setConfirm(false)} style={{flex: 1}}/><Button title="Verwijderen" secondary onPress={() => { deleteBook(meta.id); forgetCover(meta.id); onBack(); }} style={{flex: 1}}/></Row></>
       : <Button title="Boek verwijderen" secondary icon="trash" onPress={() => setConfirm(true)}/>}
       <T variant="caption">Je boek staat alleen op dit apparaat en wordt nergens naartoe gestuurd.</T>
     </Card>
