@@ -993,10 +993,10 @@
    {
     "question": "Hoe voelde Esra zich op weg naar school?",
     "options": [
-     "Blij en helemaal rustig",
-     "Zenuwachtig, met vlinders in haar buik",
-     "Heel boos op haar moeder",
-     "Moe van de korte nacht"
+     "Ze voelde zich blij en rustig",
+     "Ze had vlinders in haar buik",
+     "Ze was boos op haar moeder",
+     "Ze was moe na een korte nacht"
     ],
     "answer": 1
    },
@@ -1218,10 +1218,10 @@
    {
     "question": "Hoe lang vlogen de eerste mensen?",
     "options": [
-     "Ongeveer twee uur",
-     "Ongeveer vijfentwintig minuten",
-     "Een hele dag lang",
-     "Maar vijf minuten"
+     "Zo’n twee uur",
+     "Zo’n 25 minuten",
+     "Bijna een hele dag",
+     "Nog geen vijf minuten"
     ],
     "answer": 1
    }
@@ -1577,10 +1577,10 @@
    {
     "question": "Waardoor ontstaat de knal van de donder?",
     "options": [
-     "Doordat de wind draait",
-     "Doordat wolken botsen",
-     "Doordat regen op de grond valt",
-     "Doordat verhitte lucht met een klap uitzet"
+     "De wind draait in één keer",
+     "Twee wolken botsen tegen elkaar",
+     "Zware regen valt op de grond",
+     "Hete lucht zet plotseling uit"
     ],
     "answer": 3
    },
@@ -1813,10 +1813,10 @@
    {
     "question": "Waarom zinkt een steen?",
     "options": [
-     "Omdat hij koud is",
-     "Hij is zwaarder dan evenveel water",
-     "Omdat hij hard is",
-     "Omdat hij rond is"
+     "Hij weegt minder dan evenveel water",
+     "Hij weegt meer dan evenveel water",
+     "Hij weegt evenveel als dat water",
+     "Hij neemt water op als een spons"
     ],
     "answer": 1
    },
@@ -2556,10 +2556,10 @@
    {
     "question": "Waarom worden pubers later slaperig?",
     "options": [
-     "Omdat ze meer eten",
-     "Omdat melatonine later op de avond wordt aangemaakt",
-     "Omdat ze minder bewegen",
-     "Omdat hun hersenen stoppen met groeien"
+     "Ze eten later op de avond een maaltijd",
+     "Hun melatonineproductie begint later",
+     "Ze bewegen overdag minder dan kinderen",
+     "Hun hersenen groeien niet meer"
     ],
     "answer": 1
    },
@@ -2607,10 +2607,10 @@
    {
     "question": "Waarom besteden goede teams aandacht aan sport en slaap?",
     "options": [
-     "Omdat een fit lichaam helpt om scherp te blijven",
-     "Omdat het verplicht is",
-     "Omdat ze anders geen prijzen krijgen",
-     "Omdat het goed staat op foto's"
+     "Fit zijn helpt bij het concentreren",
+     "De wedstrijdregels schrijven het voor",
+     "Het levert extra punten op in het spel",
+     "Het trekt nieuwe sponsors aan"
     ],
     "answer": 0
    },
@@ -2648,10 +2648,10 @@
    {
     "question": "Waarom werd de Oosterschelde niet helemaal afgesloten?",
     "options": [
-     "Omdat het te duur was",
-     "Door bezwaar van vissers en natuurbeschermers",
-     "Omdat de grond te zacht was",
-     "Omdat de scheepvaart erdoor moest"
+     "De kosten van de dam waren te hoog",
+     "Vissers en natuurbeschermers protesteerden",
+     "De ondergrond was te zacht voor een dam",
+     "De haven moest voor grote schepen openblijven"
     ],
     "answer": 1
    },
@@ -3150,10 +3150,10 @@
    {
     "question": "Waarom moet je afstand houden van een zeehond?",
     "options": [
-     "Omdat hij bijt",
-     "Omdat een verstoorde moeder haar jong kan achterlaten",
-     "Omdat het verboden is om te fotograferen",
-     "Omdat hij ziek kan zijn"
+     "Zeehonden verliezen dan tijdelijk hun reukzin",
+     "Een geschrokken moeder kan haar jong verlaten",
+     "Het is verboden om de dieren te fotograferen",
+     "Een jong verliest dan zijn beschermende vacht"
     ],
     "answer": 1
    }
@@ -3355,10 +3355,10 @@
    {
     "question": "Waarom werkt jezelf overhoren goed?",
     "options": [
-     "Omdat het sneller is",
-     "Omdat actief terughalen de verbinding versterkt",
-     "Omdat je dan minder hoeft te lezen",
-     "Omdat het leuker is"
+     "Een korte overhoring bespaart studietijd",
+     "Actief ophalen versterkt de verbinding",
+     "Je hoeft de tekst minder vaak te lezen",
+     "Een test maakt het leren leuker"
     ],
     "answer": 1
    }
@@ -4329,7 +4329,7 @@
    {
     "question": "Waarom zijn dia's vol tekst geen goed idee?",
     "options": [
-     "Omdat het publiek dan leest en niet meer luistert",
+     "Lezen leidt af van het luisteren",
      "Omdat het te lang duurt om te maken",
      "Omdat de docent dat niet wil",
      "Omdat het er slordig uitziet"
@@ -4493,10 +4493,10 @@
    {
     "question": "Waarom vertrouwden veel Europeanen de aardappel eerst niet?",
     "options": [
-     "Hij was te duur voor gewone mensen",
-     "Hij groeide onder de grond, als giftige familie",
+     "Hij was voor veel mensen te duur",
+     "Hij was familie van giftige planten",
      "Hij smaakte volgens velen naar vis",
-     "Hij was vroeger helemaal blauw"
+     "Hij had een opvallend blauwe schil"
     ],
     "answer": 1
    },
@@ -4790,10 +4790,10 @@
    {
     "question": "Waarom slaat de stem soms over?",
     "options": [
-     "Je spieren moeten nieuwe stembanden leren sturen",
-     "Omdat je vaak verkouden bent",
-     "Omdat je te veel en te hard praat",
-     "Omdat je adamsappel weer verdwijnt"
+     "De stemspieren moeten wennen aan de groei",
+     "De keel raakt na het praten overbelast",
+     "De stembanden krimpen tijdens de groei",
+     "De adamsappel verdwijnt geleidelijk"
     ],
     "answer": 0
    }
@@ -5847,7 +5847,7 @@
     "question": "Hoe werkt cafeïne volgens de tekst?",
     "options": [
      "Het verwijdert adenosine",
-     "Het blokkeert het signaal van vermoeidheid",
+     "Het dempt het vermoeidheidssignaal",
      "Het geeft je nieuwe energie",
      "Het versnelt je spijsvertering"
     ],
@@ -6789,10 +6789,10 @@
    {
     "question": "Waarom helpt hardop lezen volgens de tekst?",
     "options": [
-     "Je begrijpt de grammatica beter",
-     "Het woord krijgt extra kenmerken en valt op",
-     "Je leest dan sneller",
-     "Je ogen worden minder moe"
+     "De zinsbouw wordt dan duidelijker",
+     "Een woord valt op door extra kenmerken",
+     "Je kunt meer woorden per minuut lezen",
+     "Je ogen raken minder snel vermoeid"
     ],
     "answer": 1
    },
@@ -7723,7 +7723,7 @@
     "question": "Waarom hield de verklaring van toeval geen stand?",
     "options": [
      "Europese schepen waren er al veel eerder geweest",
-     "De eilanden werden op volgorde bewoond, tegen de wind in",
+     "Mensen voeren vaak tegen de wind naar de eilanden",
      "De eilanden lagen zo dicht bij elkaar dat je ze kon zien",
      "Kano's waren te klein om zo ver af te drijven"
     ],
@@ -7755,7 +7755,7 @@
      "Dat Tahiti vroeger helemaal onbewoond was",
      "Dat nagebouwde kano's helemaal niet zeewaardig zijn",
      "Dat een kompas op open zee onmisbaar is",
-     "Dat de oude methode zonder instrumenten werkte"
+     "Dat navigeren zonder instrumenten lukte"
     ],
     "answer": 3
    },
@@ -7764,7 +7764,7 @@
     "options": [
      "Vooral een nieuwe sport die ze in het weekend beoefenen",
      "Een manier om meer toeristen naar de verre eilanden te trekken",
-     "Een bewijs dat hun geschiedenis niet begon bij Europeanen",
+     "Hun geschiedenis gaat verder terug dan de komst van Europeanen",
      "Een goedkope vervanging van moderne vrachtschepen"
     ],
     "answer": 2
@@ -7796,7 +7796,7 @@
      "Studenten bleken beter te plannen dan werknemers",
      "De meeste studenten gaven geen datum op",
      "Bijna iedereen was ruim op tijd klaar",
-     "Zelfs de pessimistische datum werd vaak gemist"
+     "Zelfs hun ruimste schatting bleek vaak te krap"
     ],
     "answer": 3
    },
@@ -7804,7 +7804,7 @@
     "question": "Waarom schatten we anderen realistischer in?",
     "options": [
      "We kennen hun plannen beter dan die van onszelf",
-     "Van een afstand zien we hun tegenvallers wel",
+     "Bij anderen voorzien we tegenslag beter",
      "Anderen werken meestal sneller dan wijzelf",
      "We willen anderen liever niet teleurstellen"
     ],
@@ -7816,7 +7816,7 @@
      "Standaard een hele week extra rekenen",
      "Nooit meer een harde deadline met iemand afspreken",
      "Een collega de planning laten maken",
-     "Schatten op basis van eerdere misrekeningen"
+     "Eerdere inschattingsfouten meewegen"
     ],
     "answer": 3
    },
@@ -7824,7 +7824,7 @@
     "question": "Welke houding raadt de tekst aan?",
     "options": [
      "Optimistisch blijven, dan lukt het meestal wel",
-     "Plannen vanuit hoe vergelijkbare klussen verliepen",
+     "Eerdere, vergelijkbare klussen als uitgangspunt nemen",
      "Het plannen helemaal loslaten en er gewoon aan beginnen",
      "Alleen grote projecten nauwkeurig plannen"
     ],
@@ -7844,10 +7844,10 @@
    {
     "question": "Wat is de functie van cement in beton?",
     "options": [
-     "Het houdt het regenwater buiten de muur",
-     "Het kit zand en grind aan elkaar vast",
-     "Het geeft beton zijn grijze kleur",
-     "Het maakt beton een stuk lichter"
+     "Het houdt regenwater tegen",
+     "Het bindt zand en grind",
+     "Het kleurt het beton grijs",
+     "Het maakt beton lichter"
     ],
     "answer": 1
    },
@@ -7856,7 +7856,7 @@
     "options": [
      "Door regelmatig onderhoud door bouwers",
      "Door stalen staven die het geheel samenhouden",
-     "Kalkbrokjes lossen op en vullen scheurtjes",
+     "Opgeloste kalk vult de scheurtjes",
      "De vulkanische as smelt in de zomerhitte"
     ],
     "answer": 2
@@ -7864,7 +7864,7 @@
    {
     "question": "Waarom gaat modern gewapend beton kapot?",
     "options": [
-     "Het staal roest en drukt het beton open",
+     "Roestend staal drukt het beton uit elkaar",
      "Het cement lost langzaam op in de regen",
      "Het zet te sterk uit in de hete zon",
      "Het wordt op den duur te zwaar voor zichzelf"
@@ -7876,7 +7876,7 @@
     "options": [
      "Door het water dat tijdens het uitharden verdampt",
      "Door het grind dat in de groeve wordt gewonnen",
-     "Door de brandstof en de verhitte kalksteen zelf",
+     "Door de brandstof en het verhitten van kalksteen",
      "Vooral door het transport naar de bouwplaats"
     ],
     "answer": 2
@@ -7885,7 +7885,7 @@
     "question": "Wat is de slotgedachte van de tekst?",
     "options": [
      "Romeins beton is in alle opzichten beter",
-     "Het duurzaamste beton is beton dat je niet stort",
+     "Het duurzaamst is beton dat je niet hoeft te storten",
      "Beton moet zo snel mogelijk overal worden verboden",
      "De luchtvaart vervuilt veel meer dan beton"
     ],
@@ -7905,7 +7905,7 @@
    {
     "question": "Waarom was plaatselijke tijd lang geen probleem?",
     "options": [
-     "Reizen duurde zo lang dat minuten niet uitmaakten",
+     "Op lange reizen telden die paar minuten amper mee",
      "Iedereen gebruikte toen al de tijd van Greenwich",
      "Steden lagen zo dicht bij elkaar dat het niet opviel",
      "Er hingen in de meeste steden nog geen klokken"
@@ -7945,7 +7945,7 @@
    {
     "question": "Wat is de slotgedachte van de tekst?",
     "options": [
-     "De tijd op je scherm is een afspraak",
+     "Mensen hebben onze kloktijd afgesproken",
      "De zon bepaalt nog altijd onze tijd",
      "Tijdzones kunnen beter worden afgeschaft",
      "Frankrijk had destijds gelijk"
@@ -7966,10 +7966,10 @@
    {
     "question": "Waar luistert een ervaren koorzanger vooral naar?",
     "options": [
-     "Naar de mensen om zich heen",
-     "Alleen naar de dirigent",
-     "Naar een opname van het stuk",
-     "Vooral naar zijn eigen stem"
+     "Naar de zangers om zich heen",
+     "Naar de aanwijzingen van de dirigent",
+     "Naar een eerdere opname van het stuk",
+     "Naar de klank van zijn eigen stem"
     ],
     "answer": 0
    },
@@ -7987,7 +7987,7 @@
     "question": "Wat is gespreid ademen?",
     "options": [
      "Zo min mogelijk ademen tijdens een lied",
-     "Op verschillende momenten ongemerkt ademen",
+     "Om de beurt onopvallend ademhalen",
      "Alleen door de neus ademen tijdens het zingen",
      "Pas ademen tussen twee liederen in"
     ],
@@ -7998,7 +7998,7 @@
     "options": [
      "Zingen in een koor maakt de meeste mensen snel moe",
      "Solisten ademen sneller dan koorzangers",
-     "De hartslag van de zangers ging gelijk lopen",
+     "Hun hartslag raakte onderling op elkaar afgestemd",
      "Koorzangers hebben een lagere bloeddruk"
     ],
     "answer": 2
@@ -8009,7 +8009,7 @@
      "Wie het slechtst hoort, kan beter helemaal stoppen met zingen",
      "Een goede stem is belangrijker dan goed luisteren",
      "Het publiek moet stiller zijn tijdens een optreden",
-     "Samen klinken hangt meer af van luisteren dan van stem"
+     "Voor samenzang telt goed luisteren zwaarder dan een mooie stem"
     ],
     "answer": 3
    }
@@ -8027,7 +8027,7 @@
    {
     "question": "Waarom is het tol-effect geen volledige verklaring?",
     "options": [
-     "Het effect is te klein bij gewone snelheden",
+     "Bij normale snelheid is het te zwak",
      "De wielen draaien de verkeerde kant op",
      "Een fiets heeft te weinig draaiende delen",
      "Het effect werkt eigenlijk alleen in scherpe bochten"
@@ -8039,7 +8039,7 @@
     "options": [
      "Dat een fiets zonder berijder altijd meteen omvalt",
      "Dat alleen de banden bepalen of een fiets blijft staan",
-     "Dat een fiets ook zonder tol-effect overeind blijft",
+     "Dat fietsen ook zonder tolwerking stabiel kunnen zijn",
      "Dat fietsen veel sneller moeten rijden om stabiel te zijn"
     ],
     "answer": 2
@@ -8047,10 +8047,10 @@
    {
     "question": "Waarom slinger je als je langzaam fietst?",
     "options": [
-     "Omdat het tol-effect bij een lage snelheid juist sterker is",
-     "Omdat je bij lage snelheid grotere stuurbewegingen nodig hebt",
-     "Omdat je benen bij langzaam trappen veel sneller moe worden",
-     "Omdat de banden bij lage snelheid zachter aanvoelen"
+     "Omdat de wielen dan juist sneller gaan draaien",
+     "Omdat je dan meer moet bijsturen",
+     "Omdat je benen dan sneller vermoeid raken",
+     "Omdat de banden dan minder hard zijn"
     ],
     "answer": 1
    },
@@ -8060,15 +8060,15 @@
      "Je stuurt meteen stevig naar rechts",
      "Je leunt eerst naar links",
      "Je remt eerst flink af",
-     "Je stuurt eerst even naar links"
+     "Je stuurt kort naar links"
     ],
     "answer": 3
    },
    {
     "question": "Wat is de hoofdgedachte van de tekst?",
     "options": [
-     "Motorrijders zijn betere fietsers dan anderen",
-     "Achter een simpele fiets zit ingewikkelde natuurkunde",
+     "Wie motor rijdt, leert sneller fietsen dan andere weggebruikers",
+     "Fietsen lijkt eenvoudig, maar de natuurkunde erachter is complex",
      "Fietsen is gevaarlijker dan de meeste mensen denken",
      "Kinderen moeten eerst natuurkunde leren voor ze fietsen"
     ],
@@ -8088,10 +8088,10 @@
    {
     "question": "Wat was het grootste nadeel van vervoer voor de container?",
     "options": [
-     "De schepen waren nog veel te klein",
-     "Vracht mocht niet over zee",
-     "Er waren te weinig havens",
-     "Laden en lossen was traag en duur"
+     "De schepen hadden te weinig laadruimte",
+     "Vervoer over zee was te risicovol",
+     "Er waren te weinig grote zeehavens",
+     "Laden en lossen kostte veel tijd en geld"
     ],
     "answer": 3
    },
@@ -8100,7 +8100,7 @@
     "options": [
      "Vracht voortaan vooral per vliegtuig vervoeren",
      "Havenarbeiders veel beter betalen",
-     "Niet de lading verplaatsen, maar de doos",
+     "De hele doos in één keer verplaatsen",
      "Veel grotere vrachtschepen bouwen"
     ],
     "answer": 2
@@ -8108,10 +8108,10 @@
    {
     "question": "Waarom brak de container pas later door?",
     "options": [
-     "De havens weigerden eerst om mee te werken",
-     "Staal was in die tijd veel te duur",
-     "Er waren eerst geen gezamenlijke maten",
-     "Vrachtwagens waren nog te zwak"
+     "Havens boden weerstand",
+     "Staal was nog te duur",
+     "Standaardmaten ontbraken",
+     "Trucks konden het gewicht niet aan"
     ],
     "answer": 2
    },
@@ -8119,7 +8119,7 @@
     "question": "Wat gebeurde er met de haven van Rotterdam?",
     "options": [
      "Die bleef midden in het centrum liggen",
-     "Die verschoof steeds verder richting zee",
+     "Die schoof op naar de kust",
      "Die werd voorgoed gesloten voor grote schepen",
      "Die werd omgebouwd tot een woonwijk"
     ],
@@ -8130,7 +8130,7 @@
     "options": [
      "Dat koffie en andere producten steeds maar duurder worden",
      "Dat de containers van nu eigenlijk te groot zijn",
-     "Hoe afhankelijk we zijn van een systeem dat soms hapert",
+     "Hoe kwetsbaar het wereldwijde vrachtvervoer is",
      "Dat het kanaal snel moet worden verbreed en verdiept"
     ],
     "answer": 2
@@ -8159,10 +8159,10 @@
    {
     "question": "Wat moesten deelnemers in het Britse experiment eerst doen?",
     "options": [
-     "Een korte wandeling maken",
-     "Een moeilijke puzzel oplossen",
-     "Telefoonnummers overschrijven",
-     "Een spannende film kijken"
+     "Een reeks plaatjes op volgorde leggen",
+     "Een ingewikkelde rekensom oplossen",
+     "Nummers uit een telefoonboek overschrijven",
+     "Een fragment van een speelfilm bekijken"
     ],
     "answer": 2
    },
@@ -8170,7 +8170,7 @@
     "question": "Waarom bedacht de verveelde groep meer ideeën?",
     "options": [
      "Ze kregen een beloning voor elk idee",
-     "Hun gedachten dwaalden en legden verbanden",
+     "Ze legden al dagdromend verbanden",
      "Ze kregen veel meer tijd dan de andere groep",
      "Ze mochten met elkaar samenwerken aan de opdracht"
     ],
@@ -8179,7 +8179,7 @@
    {
     "question": "Wat is volgens de tekst het probleem van de telefoon?",
     "options": [
-     "Hij drukt het signaal weg voor het iets doet",
+     "Hij onderdrukt het gevoel van verveling te snel",
      "Hij geeft ons eigenlijk te weinig informatie",
      "Hij kost te veel geld voor wat hij oplevert",
      "Hij maakt mensen juist te creatief en onrustig"
@@ -8212,7 +8212,7 @@
     "options": [
      "Je gedrag aanpassen aan het weer van de dag",
      "Van kleur verschieten als je je ergens erg voor schaamt",
-     "Onbewust de houding en gebaren van een ander overnemen",
+     "Zonder het te merken iemands gebaren en houding spiegelen",
      "Bewust iemand na-apen om hem belachelijk te maken"
     ],
     "answer": 2
@@ -8251,7 +8251,7 @@
     "question": "Wat raden communicatietrainers volgens de tekst aan?",
     "options": [
      "Zoveel mogelijk van de ander bewust nadoen",
-     "Goed luisteren in plaats van trucjes",
+     "Luisteren en afzien van ingestudeerde trucjes",
      "De ander juist nooit aankijken",
      "Altijd ontspannen achterover leunen"
     ],
@@ -8274,7 +8274,7 @@
      "Door de ligging van het hele land aan zee",
      "Door luchtvervuiling van fabrieken",
      "Door de vele wolken boven het land",
-     "Door kunstlicht dat de lucht verlicht"
+     "Door de gloed van kunstlicht"
     ],
     "answer": 3
    },
@@ -8291,7 +8291,7 @@
    {
     "question": "Hoe reageren vleermuizen op licht?",
     "options": [
-     "Sommige soorten jagen bij lampen, andere mijden licht",
+     "Sommige jagen bij lampen, andere mijden het licht",
      "Alle soorten vermijden licht zoveel mogelijk",
      "Ze worden blind als ze te lang in het felle licht vliegen",
      "Ze merken er niets van omdat ze niet kunnen zien"

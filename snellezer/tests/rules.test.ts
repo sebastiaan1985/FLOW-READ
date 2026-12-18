@@ -134,6 +134,16 @@ test('the daily book step uses today’s technique, but never word-by-word for a
 test('in a measurement the right answer does not give itself away by its length',()=>{
   const read=(f:string)=>JSON.parse(readFileSync(new URL('../src/data/'+f,import.meta.url),'utf8')) as Passage[];
   const qs=[...read('library.json'),...read('library-extra.json')].filter(p=>p.collection==='meting').flatMap(p=>p.questions);
+  // Controleer ook de tweede, derde en vierde lengtepositie. Deel gelijke lengtes naar rato.
+  for(let rank=0;rank<4;rank++){
+    const hits=qs.reduce((total,q)=>{
+      const lengths=q.options.map(o=>o.length), correct=lengths[q.answer];
+      const longer=lengths.filter(n=>n>correct).length;
+      const tied=lengths.filter(n=>n===correct).length;
+      return total+(longer<=rank&&rank<longer+tied?1/tied:0);
+    },0);
+    assert.ok(hits/qs.length<=0.35,'Meetvragen zijn voorspelbaar op lengtepositie '+(rank+1));
+  }
   const longest=qs.filter(q=>{const L=q.options.map(o=>o.length);const rest=L.filter((_,i)=>i!==q.answer);return L[q.answer]>Math.max(...rest)*1.1;}).length;
   assert.ok(longest/qs.length<=0.1,`goede antwoord is ${longest} van ${qs.length} keer duidelijk het langst`);
   for(const q of qs){const others=q.options.filter((_,i)=>i!==q.answer).map(o=>o.length);const avg=others.reduce((a,b)=>a+b,0)/others.length;assert.ok(q.options[q.answer].length<=avg*1.4,q.question);}
@@ -157,7 +167,7 @@ test('in practice texts the right answer rarely stands out by its length',()=>{
   const read=(f:string)=>JSON.parse(readFileSync(new URL('../src/data/'+f,import.meta.url),'utf8')) as Passage[];
   const qs=[...read('passages.json'),...read('children.json'),...read('library.json'),...read('library-extra.json')].filter(p=>p.collection!=='meting').flatMap(p=>p.questions);
   const obvious=qs.filter(q=>{const L=q.options.map(o=>o.length);return L[q.answer]-Math.max(...L.filter((_,i)=>i!==q.answer))>=12;}).length;
-  assert.ok(obvious/qs.length<=0.03,`${obvious} van ${qs.length} goede antwoorden zijn duidelijk langer dan elke andere keuze`);
+  assert.equal(obvious,0,`${obvious} van ${qs.length} goede antwoorden zijn duidelijk langer dan elke andere keuze`);
 });
 import {cleanAccount} from '../src/state/auth.ts';
 test('oude lokale profielgegevens worden begrensd en geven geen sessie',()=>{

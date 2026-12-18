@@ -171,10 +171,10 @@
    {
     "question": "Wat is de blinde vlek?",
     "options": [
-     "Een plek waar je extra scherp ziet",
-     "Een gat in je gezichtsveld dat je brein opvult",
-     "Een oogziekte",
-     "Een deel van je geheugen"
+     "Een gebied waar je het scherpst ziet",
+     "Een leemte die je brein invult",
+     "Een aandoening van het netvlies",
+     "Een plek in je langetermijngeheugen"
     ],
     "answer": 1
    },
@@ -304,10 +304,10 @@
    {
     "question": "Wat overleeft het waterbeertje (tardigrade) allemaal?",
     "options": [
-     "Alleen extreme kou",
-     "Alleen extreme hitte",
-     "Hitte, kou, straling en de ruimte",
-     "Alleen lange droogte"
+     "Alleen kou en uitdroging",
+     "Alleen hitte en droogte",
+     "Hitte, kou, straling en vacuüm",
+     "Alleen druk en extreme kou"
     ],
     "answer": 2
    },
@@ -1708,10 +1708,10 @@
    {
     "question": "Wat was de aanleiding voor de oorlog?",
     "options": [
-     "Een conflict over de handel",
-     "De sultan nam de troon zonder de Britten",
-     "Een schip dat was gestolen",
-     "Een ruzie over de grens"
+     "Er was ruzie over de Britse invoerrechten",
+     "De sultan greep de macht zonder Brits akkoord",
+     "Er werd een Brits handelsschip gestolen",
+     "Er ontstond een grensconflict op het vasteland"
     ],
     "answer": 1
    }
@@ -2036,10 +2036,10 @@
    {
     "question": "Waarom zijn linkshandigen goed in sporten als boksen en tennis?",
     "options": [
-     "Ze zijn gemiddeld sterker",
+     "Ze hebben gemiddeld meer spierkracht",
      "Tegenstanders zijn hun hoeken niet gewend",
-     "Ze trainen veel harder",
-     "Ze kunnen beter zien"
+     "Ze trainen vaker met de andere hand",
+     "Ze schatten de afstand beter in"
     ],
     "answer": 1
    }
@@ -2487,10 +2487,10 @@
    {
     "question": "Wat deed Vesna na haar herstel?",
     "options": [
-     "Ze werd zelf piloot",
-     "Ze ging weer aan de slag bij de maatschappij",
+     "Ze ging zelf vliegen als piloot",
+     "Ze werkte aan de balie",
      "Ze verhuisde naar Amerika",
-     "Ze werd nooit meer gezien"
+     "Ze stopte met werken"
     ],
     "answer": 1
    }
@@ -2765,7 +2765,7 @@
     "question": "Wat toont het overjustificatie-effect aan?",
     "options": [
      "Beloningen verhogen altijd de motivatie",
-     "Externe beloningen kunnen intrinsieke motivatie ondermijnen",
+     "Belonen kan de eigen motivatie verlagen",
      "Kinderen tekenen beter als ze betaald worden",
      "Straf werkt beter dan beloning"
     ],
@@ -2806,7 +2806,7 @@
     "question": "Wat is het trilemma van globalisering volgens Rodrik?",
     "options": [
      "Handel, inflatie en werkgelegenheid",
-     "Economische integratie, soevereiniteit en democratie",
+     "Wereldhandel, zelfbestuur en democratie",
      "Vrijhandel, protectionisme en subsidies",
      "Armoede, welvaart en ongelijkheid"
     ],
@@ -3739,7 +3739,7 @@
     "question": "Wat stelt de zwakke Sapir-Whorf-hypothese?",
     "options": [
      "Dat taal het denken volledig bepaalt",
-     "Dat taal het denken beïnvloedt zonder het te bepalen",
+     "Taal stuurt ons denken deels",
      "Dat taal en denken los van elkaar staan",
      "Dat denken taal bepaalt"
     ],
@@ -3758,10 +3758,10 @@
    {
     "question": "Wat is bijzonder aan de Kuuk Thaayorre-taal?",
     "options": [
-     "De taal heeft geen werkwoorden",
-     "Windrichtingen in plaats van links en rechts",
-     "Er zijn geen woorden voor tijd",
-     "Het is alleen een gebarentaal"
+     "Ze gebruikt aparte werkwoorden voor elke beweging",
+     "Ze gebruikt windrichtingen in plaats van links en rechts",
+     "Ze kent geen woorden voor tijd of de volgorde van dingen",
+     "Ze bestaat helemaal uit handgebaren en gezichtsuitdrukkingen"
     ],
     "answer": 1
    }
@@ -4136,10 +4136,10 @@
    {
     "question": "Wat is de sleutel tot sneller lezen volgens de tekst?",
     "options": [
-     "Gewoon harder je best doen",
-     "Woorden één voor één lezen",
-     "Woordgroepen zien en oogsprongen oefenen",
-     "Hardop en luider lezen"
+     "Zo veel mogelijk woorden hardop lezen",
+     "Op elk afzonderlijk woord focussen",
+     "Woordgroepen en oogsprongen trainen",
+     "Elke zin een tweede keer lezen"
     ],
     "answer": 2
    },
@@ -5637,10 +5637,10 @@
    {
     "question": "Wat kan Sam nog niet aan het begin van het verhaal?",
     "options": [
-     "Lopen",
-     "Fietsen zonder steun",
-     "Bellen",
-     "Trappen"
+     "Zelf naar de fiets lopen",
+     "Zonder zijwieltjes rijden",
+     "De fietsbel laten rinkelen",
+     "De trappers ronddraaien"
     ],
     "answer": 1
    },
