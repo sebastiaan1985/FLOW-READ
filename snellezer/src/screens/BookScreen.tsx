@@ -45,7 +45,9 @@ export function BookScreen({bookId, initialMode, actions, onBack}: {bookId: stri
     });
   };
 
-  const footer = content && !finished && portion ? <Button title={`Lees verder · ${minutes} min`} icon="play" onPress={start}/> : undefined;
+  const portionWords = portion?.ends[portion.ends.length - 1] ?? 0;
+  const duration = Math.max(1, Math.ceil(portionWords / Math.max(1, state.targetWpm)));
+  const footer = content && !finished && portion ? <Button title={`Lees verder · ± ${duration} min`} icon="play" onPress={start}/> : undefined;
   return <Screen style={{maxWidth: 760}} footer={footer}>
     <BackHeader title="Jouw boek" onBack={onBack}/>
     <Row style={{alignItems: 'flex-end', gap: 18}}>
@@ -69,10 +71,10 @@ export function BookScreen({bookId, initialMode, actions, onBack}: {bookId: stri
     : <Card style={{gap: 18}}>
       <SectionHeading title="Verder lezen"/>
       <Choice label="Leesvorm" value={mode} options={READING_MODES.map(m => ({value: m.id, label: m.title}))} onChange={setMode}/>
-      <Slider label="Hoe lang wil je lezen?" value={minutes} min={1} max={100} step={1} unit={minutes === 1 ? 'minuut' : 'minuten'} onChange={setMinutes} hint={`Ongeveer ${(state.targetWpm * minutes).toLocaleString('nl-NL')} woorden op jouw oefentempo, ${pagesLabel(pagesFor(meta, state.targetWpm * minutes))}.`}/>
+      <Slider label="Hoe lang wil je lezen?" value={minutes} min={1} max={100} step={1} unit={minutes === 1 ? 'minuut' : 'minuten'} onChange={setMinutes} hint={left < state.targetWpm * minutes ? 'Je leest in deze sessie tot het einde van je boek.' : 'We ronden af op een hele alinea.'}/>
       {portion && <View style={s.preview}><T variant="caption">Je begint bij</T><T numberOfLines={3} style={{fontSize: 15, lineHeight: 23}}>{content.paragraphs[portion.from]}</T><T variant="caption">{portion.ends[portion.ends.length - 1].toLocaleString('nl-NL')} woorden in deze sessie, {pagesLabel(pagesFor(meta, portion.ends[portion.ends.length - 1]))}</T></View>}
       <SettingToggle title="Af en toe checken of ik er nog bij ben" description={state.prefs.bookChecks?'Om de paar minuten een korte vraag. Zet uit als je gewoon lekker wilt doorlezen.':'Uit: je leest zonder onderbreking door.'} value={state.prefs.bookChecks} onChange={bookChecks => updatePrefs({bookChecks})}/>
-      <T variant="caption">Je bladwijzer schuift op tot waar je bent gekomen, ook als je eerder stopt.</T>
+      <T variant="caption">Na het afronden ga je verder bij de eerste ongelezen alinea. Bij automatisch lezen kun je ook kiezen voor ‘Eerder afronden’.</T>
     </Card>}
 
     {content && meta.chapters.length > 1 && <Card style={{gap: 8}}>

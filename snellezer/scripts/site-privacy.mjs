@@ -14,7 +14,7 @@ const linkMail = s => esc(s).replace(esc(PRIVACY_CONTACT), `<a href="mailto:${PR
 const base = fs.readFileSync(path.join(site, 'privacy.html'), 'utf8');
 const head = base.slice(0, base.indexOf('</head>'))
   .replace(/Privacy en AI · Snellezer/g, 'Privacy in de app · Snellezer')
-  .replace(/Hoe Snellezer omgaat met je e-mailadres op de aanmeldlijst, en hoe we AI hebben gebruikt bij het maken van de app\./g, 'De privacyverklaring van de Snellezer-app: alles blijft op je apparaat.')
+  .replace(/Hoe Snellezer omgaat met je e-mailadres op de aanmeldlijst, en hoe we AI hebben gebruikt bij het maken van de app\./g, 'Privacy in Snellezer. Lees hoe de gastversie werkt en hoe je gegevens verwijdert.')
   .replace(/https:\/\/snellezer\.com\/privacy"/g, 'https://snellezer.com/app-privacy"');
 
 const sections = PRIVACY_SECTIONS.map(s => `    <h2>${esc(s.title)}</h2>\n${s.body.map(p => `    <p>${linkMail(p)}</p>`).join('\n')}`).join('\n\n');
@@ -29,7 +29,7 @@ fs.writeFileSync(path.join(site, 'app-privacy.html'), `${head}</head>
 
   <main>
     <h1>Privacy in de app</h1>
-    <p class="lead">Kort gezegd: alles wat je in Snellezer doet, blijft op je eigen apparaat. Wij ontvangen je gegevens niet. Hieronder staat het precies.</p>
+    <p class="lead">Je leest zonder account. Je boeken en voortgang worden lokaal bewaard. Hier lees je wat er gebeurt als je zelf een link opent, iets deelt of contact opneemt.</p>
     <p class="meta">Laatst bijgewerkt: ${esc(PRIVACY_UPDATED)}</p>
 
 ${sections}

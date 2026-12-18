@@ -57,3 +57,10 @@ test('own texts get fill-in questions taken from the text itself',()=>{
   assert.deepEqual(autoQuestions(text),q);
   assert.deepEqual(autoQuestions('Te kort.'),[]);
 });
+
+test('dag 28 vergelijkt met de gekozen herkansing',()=>{
+  const sessions=[s({exerciseId:'baseline',wpm:410,comprehension:20}),s({exerciseId:'baseline',wpm:180,comprehension:80}),s({exerciseId:'retest',wpm:210,comprehension:80,lessonDay:28})];
+  const r=pathReport({sessions,baseline:{wpm:180,comprehension:80}});
+  assert.equal(r.start?.wpm,180);
+  assert.equal(r.wpmGain,30);
+});

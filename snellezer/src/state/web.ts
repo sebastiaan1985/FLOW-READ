@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 import {Platform} from 'react-native';
 
-export type LaunchIntent = {share?: {title: string; text: string; url: string}; action?: 'les'};
+export type LaunchIntent = {share?: {title: string; text: string; url: string}; action?: 'les'|'animatie'|'herinnering'};
 
 /**
  * Leest eenmalig wat de webapp bij het openen meekreeg: een gedeeld artikel (Android "Delen met")
@@ -13,7 +13,8 @@ export function readLaunchIntent(): LaunchIntent {
   const intent: LaunchIntent = {};
   const title = params.get('share-title') || '', text = params.get('share-text') || '', url = params.get('share-url') || '';
   if (title || text || url) intent.share = {title: title.slice(0, 100), text: text.slice(0, 100000), url: url.slice(0, 2000)};
-  if (params.get('actie') === 'les') intent.action = 'les';
+  const action=params.get('actie');
+  if (action==='les'||action==='animatie'||action==='herinnering') intent.action=action;
   if (intent.share || intent.action) window.history.replaceState(null, '', window.location.pathname);
   return intent;
 }

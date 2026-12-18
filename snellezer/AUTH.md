@@ -1,44 +1,7 @@
-# Inloggen met Apple en Google
+# Gastversie 1.0
 
-Het inlogscherm (`src/screens/SignInScreen.tsx`) verschijnt één keer bij de eerste start. Inloggen is optioneel:
-"Doorgaan zonder account" werkt altijd. Het account (ID, voornaam, e-mail) blijft alleen op het apparaat;
-er is geen server. Uitloggen en opnieuw inloggen kan bij **Jouw leesplek**.
+De eerste release heeft geen aanmeldscherm of serveraccount. De oude lokale OAuth-proef levert geen geldige identiteit op. De opslag kan nog een lokaal profiel uit een eerdere test bevatten. De gebruiker kan dat in Jouw leesplek verwijderen.
 
-## Apple (iPhone en iPad)
+## Volgende versie
 
-Staat aan via `ios.usesAppleSignIn` en de plugin `expo-apple-authentication` in `app.json`.
-
-1. Zet in het Apple Developer-portaal bij de App ID `nl.slimwerken.snellezer` de capability **Sign in with Apple** aan.
-   EAS doet dit meestal automatisch bij `eas build`.
-2. Werkt in een development build of TestFlight. In Expo Go werkt het ook, maar dan onder de bundle-ID van Expo Go.
-3. Apple geeft naam en e-mail alleen de **eerste** keer dat iemand inlogt.
-
-Op Android en web tonen we de Apple-knop niet.
-
-## Google
-
-Maak in [Google Cloud Console](https://console.cloud.google.com/apis/credentials) OAuth-client-ID's aan
-(eerst het OAuth-toestemmingsscherm invullen):
-
-| Platform | Type client | Nodig |
-| --- | --- | --- |
-| iOS | iOS, bundle-ID `nl.slimwerken.snellezer` | `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` |
-| Android | Android, package `nl.slimwerken.snellezer` + SHA-1 van je signing key (`eas credentials`) | `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` |
-| Web | Webapplicatie, met je domein als *authorized JavaScript origin* en *redirect URI* | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` |
-
-Zet ze in een `.env`-bestand in `snellezer/` (lokaal) en als EAS-omgevingsvariabelen (voor builds):
-
-```
-EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID=....apps.googleusercontent.com
-EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID=....apps.googleusercontent.com
-EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=....apps.googleusercontent.com
-```
-
-Zonder client-ID voor het platform blijft de Google-knop zichtbaar, maar zegt hij dat inloggen met Google nog
-niet is ingesteld. Google-inloggen werkt **niet in Expo Go**; gebruik een development build (`eas build --profile development`)
-of TestFlight.
-
-## Regels van de stores
-
-- Apple eist Sign in with Apple zodra je Google-inloggen aanbiedt op iOS. Dat zit erin.
-- Omdat er geen serveraccount is, is er geen verwijderverzoek nodig; Uitloggen wist het account van het apparaat.
+Bied de gast pas na een geslaagde oefening een optionele back-up aan. Gebruik geverifieerde sessies voor Apple, Google, e-mailcode, Facebook en X. Synchroniseer uitsluitend een expliciete lijst van voortgang en instellingen. Houd boeken, bladwijzers, eigen teksten, vragen, foto’s en URL’s lokaal. Gebruik een eigen gegevensmodel en controleer per gebruiker de lees- en schrijfrechten. Bied verwijderen vanuit de app aan en werk de verklaringen en storeformulieren bij vóór activering.

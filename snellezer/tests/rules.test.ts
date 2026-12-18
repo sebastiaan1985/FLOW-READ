@@ -159,23 +159,19 @@ test('in practice texts the right answer rarely stands out by its length',()=>{
   const obvious=qs.filter(q=>{const L=q.options.map(o=>o.length);return L[q.answer]-Math.max(...L.filter((_,i)=>i!==q.answer))>=12;}).length;
   assert.ok(obvious/qs.length<=0.03,`${obvious} van ${qs.length} goede antwoorden zijn duidelijk langer dan elke andere keuze`);
 });
-import {accountFromGoogleToken,cleanAccount,googleConfigured} from '../src/state/auth.ts';
-test('sign-in: reads a Google ID token locally and keeps only what we need',()=>{
-  const b64=(o:object)=>Buffer.from(JSON.stringify(o)).toString('base64url');
-  const claims={iss:'https://accounts.google.com',aud:'web-id',exp:2_000_000_000,sub:'123',given_name:'Ella',name:'Ella de Vries',email:'ella@example.com',picture:'https://x'};
-  const tok=(c:object)=>`${b64({alg:'RS256'})}.${b64(c)}.sig`;
-  const ids={iosClientId:undefined,androidClientId:undefined,webClientId:'web-id'};
-  const now=1_900_000_000_000;
-  const token=tok(claims);
-  assert.deepEqual(accountFromGoogleToken(token,ids,now),{provider:'google',id:'123',name:'Ella',email:'ella@example.com'});
-  // Alleen tokens van Google, voor deze app en niet verlopen.
-  assert.equal(accountFromGoogleToken(tok({...claims,iss:'https://evil.example'}),ids,now),null);
-  assert.equal(accountFromGoogleToken(tok({...claims,aud:'andere-app'}),ids,now),null);
-  assert.equal(accountFromGoogleToken(tok({...claims,exp:1_000_000_000}),ids,now),null);
-  assert.equal(accountFromGoogleToken('kapot'),null);
-  assert.equal(accountFromGoogleToken(`${b64({})}.${b64({email:'x@y.nl'})}.s`),null);
+import {cleanAccount} from '../src/state/auth.ts';
+test('oude lokale profielgegevens worden begrensd en geven geen sessie',()=>{
   assert.equal(cleanAccount({provider:'facebook',id:'1'}),null);
   assert.deepEqual(cleanAccount({provider:'apple',id:'a',name:'  ',email:undefined,extra:1}),{provider:'apple',id:'a',name:undefined,email:undefined});
-  assert.equal(googleConfigured('ios',{iosClientId:undefined,androidClientId:'a',webClientId:'w'}),false);
-  assert.equal(googleConfigured('web',{iosClientId:undefined,androidClientId:undefined,webClientId:'w'}),true);
+});
+
+test('een ongelezen scherm telt niet als een voltooide test',()=>{
+  assert.match(readingRejection(407,25,false,1300)!,/laatste regel/);
+  assert.equal(readingRejection(407,115,false,7),null);
+});
+test('een afgewezen startpoging ontsluit dag 2 niet',()=>{
+  const attempt=s({exerciseId:'baseline',comprehension:40});
+  const tomorrow=new Date('2026-09-21T11:00:00');
+  assert.equal(pathProgress([attempt],tomorrow).day,1);
+  assert.equal(pathProgress([{...attempt,dailyId:'2026-09-20',lessonDay:1}],tomorrow).day,2);
 });

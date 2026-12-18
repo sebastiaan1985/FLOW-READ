@@ -1,6 +1,6 @@
 # Snellezer — release
 
-Stand: 29 november 2026, branch `design-snellezer`. Klaar voor de eerste TestFlight-build; wat nog moet staat onder *Voor het indienen*.
+Lokale gastversie, 17 december 2026, branch `design-snellezer`. Klaar voor de eerste TestFlight-build; wat nog moet staat onder *Voor het indienen*.
 
 ## Wat er in de MVP zit
 
@@ -18,8 +18,8 @@ Stand: 29 november 2026, branch `design-snellezer`. Klaar voor de eerste TestFli
 | Boeken en PDF's | Op Vandaag staat elke dag je boek klaar: na de oefeningen lees je tien minuten verder in de leesvorm die bij de les past (nooit woord voor woord). Zonder boek nodigt de app uit er een toe te voegen. Importeer een e-book (EPUB) of PDF. De tekst wordt op het apparaat uitgelezen, met hoofdstukken (uit de EPUB, de PDF-inhoudsopgave of koppen in grote letters). Je leest in porties van 5 tot 20 minuten in elke leesvorm, en een bladwijzer houdt bij waar je bent. E-books met DRM en gescande PDF's (alleen afbeeldingen) worden geweigerd met uitleg. PDF en EPUB werken in de webversie en in de app. In de app leest een onzichtbare webview met dezelfde PDF-lezer (pdf.js) de PDF uit, tot 30 MB |
 | Eigen tekst | Plakken, .txt-bestand of een link (alleen openbare https-pagina's), met eigen begripsvragen. Op Android kun je een artikel via Delen rechtstreeks naar de geïnstalleerde webapp sturen |
 | Toegankelijkheid | Leesinstellingen voor dyslexie, donkere modus (automatisch, licht of donker), reduce-motion bij alle animaties, tekst die meeschaalt met de lettergrootte van het apparaat, labels op alle bediening, zachte trillingen als bevestiging (alleen in de app). Een axe-scan (WCAG 2.1 AA) vindt niets op de hoofdschermen, in licht en donker |
-| Privacy | Inloggen met Apple of Google kan, maar hoeft niet; ook dat account blijft op het apparaat. Geen tracking. Privacyverklaring in de app en openbaar op `https://snellezer.com/app-privacy` (gemaakt met `node scripts/site-privacy.mjs <pad naar snellezer-site>`) |
-| Kwaliteit | Typecheck schoon, 65 unit tests, een vangnet dat bij een fout in een scherm een melding met *Opnieuw proberen* toont in plaats van een wit scherm, de iOS- en Android-bundels bouwen (`npx expo export --platform ios --platform android`), `expo prebuild` maakt de native projecten zonder fouten, CI op elke wijziging, en in de browser doorlopen: onboarding, begintest, een volledige lesdag, dag 3–26 en de kindermodus |
+| Privacy | Geen login of cloudsynchronisatie. Geen tracking. Privacyverklaring in de app en openbaar op `https://snellezer.com/app-privacy` (gemaakt met `node scripts/site-privacy.mjs <pad naar snellezer-site>`) |
+| Kwaliteit | Typecheck schoon, 73 unit tests, een vangnet dat bij een fout in een scherm een melding met *Opnieuw proberen* toont in plaats van een wit scherm, de iOS- en Android-bundels bouwen (`npx expo export --platform ios --platform android`), `expo prebuild` maakt de native projecten zonder fouten, CI op elke wijziging, en in de browser doorlopen: onboarding, begintest, een volledige lesdag, dag 3–26 en de kindermodus |
 
 ## Web — publiceren
 
@@ -45,7 +45,7 @@ Met de testmodus staan alle 28 lessen open. Hij werkt alleen in ontwikkeling (`n
 
 ## Voor het indienen
 
-1. Apple Developer-account, `eas init`, `eas build -p ios --profile preview` en op een echte iPhone testen: PDF en EPUB importeren, inloggen met Apple, herinnering, profielfoto, een hele lesdag.
+1. Apple Developer-account, `eas init`, `eas build -p ios --profile preview` en op een echte iPhone testen: PDF en EPUB importeren, herinnering, profielfoto, een hele lesdag.
 2. Daarna `eas build -p ios --profile production` en `eas submit -p ios`.
 3. App Store Connect invullen met `store/STORE.md`: privacylabel, leeftijd, categorie Onderwijs (niet de Kids-categorie), screenshots iPhone en iPad, en de notitie voor de controleur.
 
@@ -58,7 +58,7 @@ cd snellezer
 npm install -g eas-cli
 eas login
 eas init                                 # koppelt het project en zet het projectId in app.json
-eas build -p ios --profile preview       # testversie via TestFlight of ad hoc
+eas build -p ios --profile preview       # interne ad-hocbuild, geen TestFlight
 eas build -p android --profile preview   # APK om zelf te installeren
 eas build -p all --profile production    # store-builds; buildnummers lopen automatisch op
 eas submit -p ios                        # naar App Store Connect
@@ -72,10 +72,10 @@ Voor alleen zelf testen op je iPhone is er Expo Go: `npx expo start` en de QR-co
 ## Storeformulieren
 
 - **Apple, privacylabel:** "Data Not Collected". Er is geen tracking, dus App Tracking Transparency is niet nodig.
-- **Google Play, gegevensveiligheid:** er worden geen gegevens verzameld of gedeeld. Inloggen met Apple of Google is optioneel en het account (ID, voornaam, e-mail) blijft alleen op het apparaat; er is geen serveraccount, dus een verwijderpagina voor accounts is niet nodig. Uitloggen in Jouw leesplek wist het account.
+- **Google Play** Vul het formulier in op basis van de definitieve gastbuild en gebruikte SDK’s.
 - **Privacy-URL:** `https://snellezer.com/app-privacy`.
-- **Leeftijd:** 4+ / PEGI 3. Er zijn geen aankopen en geen advertenties.
-- **Teksten, screenshots en feature graphic:** staan klaar in `store/` (zie `store/STORE.md`): naam, subtitel, trefwoorden, korte en lange beschrijving, 7 screenshots voor iPhone 6,7" (1290 × 2796) en Android (1080 × 1920), met en zonder kop, 5 screenshots voor iPad 13" (2064 × 2752), en de Google Play feature graphic (1024 × 500).
+- **Leeftijd** Beantwoord de actuele vragenlijsten, ook over de kindermodus.
+- **Teksten, screenshots en feature graphic:** opnieuw vastleggen zonder oude Leeslab-beelden. Vorige versie in `store/` (zie `store/STORE.md`): naam, subtitel, trefwoorden, korte en lange beschrijving, 7 screenshots voor iPhone 6,7" (1290 × 2796) en Android (1080 × 1920), met en zonder kop, 5 screenshots voor iPad 13" (2064 × 2752), en de Google Play feature graphic (1024 × 500).
 
 ## Abonnement (voorbereid, nog niet actief)
 
@@ -86,8 +86,8 @@ Voor alleen zelf testen op je iPhone is er Expo Go: `npx expo start` en de QR-co
 
 ## Wat bewust (nog) niet in de MVP zit
 
-- **Accounts en synchronisatie tussen apparaten.** De Supabase-backend van `main` is ervoor klaar, maar dan zijn accountverwijdering in de app en een nieuwe privacyverklaring verplicht.
-- **Een kindversie van de 28 lessen.** De kindermodus heeft een eigen speelse dagtraining en 33 teksten.
+- **Accounts en synchronisatie tussen apparaten.** Nieuw contract voor voortgang en instellingen nodig, inclusief verwijderen en nieuwe privacyverklaring.
+- **Een kindversie van de 28 lessen.** De kindermodus heeft een eigen speelse dagtraining en 111 teksten.
 - **Meerdere profielen met avatars en het kinderavontuur** (werelden, sterren, levels). De app is voor één lezer per apparaat.
 - **Emoji en de verrassingsbonus.** Vieringen zijn er sinds versie 1.1 wel (confetti, sterren, ballonnen, vuurwerk), maar kort, zonder blokkeren en uit bij "beweging verminderen".
 
@@ -101,3 +101,11 @@ Wel overgenomen uit `main`, zonder account:
 - adaptieve lange teksten;
 - delen naar de app;
 - de snelkoppeling "Les van vandaag".
+
+## Webapp en meldingen
+
+De webapp draait op https://snel-lees-app.vercel.app vanaf design-snellezer. De site heeft een eigen project vanaf main. Verander het webadres niet zonder migratieplan voor lokale opslag. Open /?actie=animatie voor de zonsopkomst of /?actie=herinnering voor de instellingen.
+
+De optionele webmelding gebruikt de Supabase-functie snellezer-push en de cronjob snellezer-webpush. De eenmalige installatie staat in supabase/reminders.sql en is al uitgevoerd. De functie controleert de apparaatsleutel of de interne verzendsleutel zelf. Publiceer nooit de inhoud van de config- of devices-tabel. Een wijziging van het appdomein vereist ook aanpassing van de toegestane oorsprong in client en functie.
+
+Test op een fysieke iPhone vanaf iOS 16.4 via het beginscherm. Kies een tijd enkele minuten vooruit, sluit de app en controleer de echte bezorging. De testknop toont alleen een lokale melding. Controleer vervolgens een afgeronde les, tijd wijzigen en uitzetten. Test ook in Android Chrome. Houd rekening met netwerkvertragingen, Focus en systeeminstellingen. De server probeert eenmaal binnen een venster van 15 minuten en bewaart geen logboek met leesinhoud.

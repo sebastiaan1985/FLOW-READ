@@ -1,20 +1,19 @@
-import React, {useEffect, useRef} from 'react';
-import {Animated, Easing, Platform, View} from 'react-native';
-import Svg, {Circle} from 'react-native-svg';
+import React from 'react';
+import {View} from 'react-native';
+import {BookSunrise,LessonMarks} from './BookSunrise';
 import {T, Button, Card, Icon, Pill, Row, Screen} from './UI';
 import {colors, ui} from '../design';
-import {feel, useReduceMotion} from '../state/feedback';
-import {effectiveWpm} from '../state/rules';
+import {feel} from '../state/feedback';
 import {dateKey} from '../state/model';
 import {lessonForDay, type Lesson} from '../data/lessons';
 import {Celebration, type CelebrationSize} from './Celebration';
 import {PathReport} from './PathReport';
 import {useApp} from '../state/AppProvider';
 import {consistency} from '../state/progress';
-import {median, MEASURED_EXERCISES} from '../state/rules';
+import {effectiveWpm, median, MEASURED_EXERCISES, pathProgress} from '../state/rules';
 import type {SessionResult} from '../types';
 
-const ARC = Animated.createAnimatedComponent(Circle);
+
 
 /** Het slot van een lesdag: wat je deed, wat het opleverde en wat morgen komt. */
 /** Weekmijlpalen: elke week een iets grotere viering. De eindviering na dag 28 is het grootst. */
@@ -25,7 +24,7 @@ const WEEK: Record<number, {size: CelebrationSize; title: string; body: string}>
 };
 
 export function DayComplete({day, lesson, lessonDone, sessions, streak, onClose}: {day: number; lesson: Lesson | null; lessonDone: boolean; sessions: readonly SessionResult[]; streak: number; onClose: () => void}) {
-  const reduce = useReduceMotion();
+  React.useEffect(()=>{feel.done();},[]);
   const {state, markCelebrated} = useApp();
   // Een mijlpaal viert maar één keer: bij de eerste keer dat de week rond is.
   const week = lesson && lessonDone && day % 7 === 0 ? day / 7 : 0;
@@ -39,32 +38,21 @@ export function DayComplete({day, lesson, lessonDone, sessions, streak, onClose}
   const weekDays = new Set(weekSessions.map(s => dateKey(s.date))).size;
   const today = sessions.filter(s => dateKey(s.date) === dateKey());
   const minutes = Math.max(1, Math.round(today.reduce((n, s) => n + s.durationSeconds, 0) / 60));
-  const measured = today.filter(s => s.wpm > 0 && s.comprehension !== null).map(s => effectiveWpm(s.wpm, s.comprehension!));
+  const measured = today.filter(s => MEASURED_EXERCISES.includes(s.exerciseId) && s.wpm > 0 && s.comprehension !== null).map(s => effectiveWpm(s.wpm, s.comprehension!));
   const best = measured.length ? Math.max(...measured) : null;
   const next = lesson && day < 28 ? lessonForDay(day + 1) : null;
-  const size = 132, stroke = 10, r = (size - stroke) / 2, length = 2 * Math.PI * r;
-  const share = lesson ? Math.min(1, day / 28) : 1;
-  const fill = useRef(new Animated.Value(reduce ? share : Math.max(0, share - 1 / 28))).current;
-  useEffect(() => {
-    feel.done();
-    if (reduce) { fill.setValue(share); return; }
-    Animated.timing(fill, {toValue: share, duration: 900, delay: 250, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web'}).start();
-  }, [reduce]);
-  return <Screen style={{maxWidth:620}} footer={<Button title="Terug naar vandaag" icon="arrow" onPress={onClose}/>}>
-    <View style={{alignItems:'center', gap:18, paddingTop:24}}>
-      <View accessible accessibilityLabel={lesson ? `Dag ${day} van 28 gehaald` : 'Dagsessie gehaald'} style={{width:size, height:size, alignItems:'center', justifyContent:'center'}}>
-        <Svg width={size} height={size} style={{position:'absolute', transform:[{rotate:'-90deg'}]}}>
-          <Circle cx={size/2} cy={size/2} r={r} stroke={ui.track} strokeWidth={stroke} fill="none"/>
-          <ARC cx={size/2} cy={size/2} r={r} stroke={colors.accent} strokeWidth={stroke} fill="none" strokeLinecap="round" strokeDasharray={`${length} ${length}`} strokeDashoffset={fill.interpolate({inputRange:[0,1], outputRange:[length, 0]})}/>
-        </Svg>
-        {lesson ? <View style={{alignItems:'center'}}><T variant="stat" style={{fontSize:36, lineHeight:40}}>{day}</T><T variant="caption">van 28</T></View> : <Icon name="check" size={40} color={colors.accent}/>}
-      </View>
-      {lesson && lessonDone && <View style={{alignItems:'center'}}><Pill label={`LES ${day} GEHAALD`} icon="check"/></View>}
-      <T variant="title" style={{textAlign:'center'}} accessibilityRole="header">{lesson ? (day >= 28 ? 'De leerweg zit erop.' : 'Mooi gedaan vandaag.') : 'Je dagsessie zit erop.'}</T>
+  const days = pathProgress(sessions).completed;
+  const practice = state.profile.goal==='study'?'Vat na je volgende studietekst de kern samen zonder terug te kijken.':state.profile.goal==='work'?'Lees morgen een werkmail en benoem daarna in één zin wat er van je wordt gevraagd.':'Sluit na een hoofdstuk je boek en vertel jezelf wat er veranderde.';
+  return <Screen style={{maxWidth:620,gap:18,paddingTop:14}} footer={<Button title="Terug naar vandaag" icon="arrow" onPress={onClose}/>}>
+    <View style={{backgroundColor:ui.forest,borderRadius:30,paddingHorizontal:22,paddingTop:15,paddingBottom:21,gap:12}}>
+      <BookSunrise height={146}/>
+      <T variant="title" color={ui.onForest} style={{fontSize:29,lineHeight:34,textAlign:'center'}} accessibilityRole="header">{lesson && lessonDone ? day===1?'Je eerste les zit erop.':`Les ${day} gehaald.`:'Mooi gedaan vandaag.'}</T>
+      {lesson && <><LessonMarks days={days} current={day}/>
+        <Row style={{justifyContent:'space-between'}}><T variant="label" color={ui.onForest}>Week {lesson.week}</T><T variant="caption" color={ui.onForestMuted}>{days.length} van 28 lessen</T></Row></>}
     </View>
     <Row style={{gap:12}}>
       <Stat value={`${minutes}`} label={minutes === 1 ? 'minuut geoefend' : 'minuten geoefend'}/>
-      {best !== null && <Stat value={`${best}`} label="effectief tempo"/>}
+      {best !== null && <Stat value={`${best}`} label="beste effectieve wpm"/>}
       <Stat value={`${streak}`} label={streak === 1 ? 'dag op rij' : 'dagen op rij'}/>
     </Row>
     {week > 0 && <Card style={{gap:12, backgroundColor:colors.tintSun, borderWidth:0}}>
@@ -79,7 +67,7 @@ export function DayComplete({day, lesson, lessonDone, sessions, streak, onClose}
     {lesson && <Card style={{gap:8, backgroundColor:ui.forestSoft, borderWidth:0}}>
       <T variant="eyebrow">WAT JE VANDAAG OEFENDE</T>
       <T variant="label" style={{fontSize:17}}>{lesson.title}</T>
-      <T color={ui.muted}>{lesson.why}</T>
+      <T color={ui.muted}>{day===1&&state.baseline?`Je las ${state.baseline.wpm} woorden per minuut en had ${Math.round(state.baseline.comprehension/20)} van de 5 vragen goed. ${practice}`:lesson.why}</T>
     </Card>}
     {next ? <Card style={{gap:8}}>
       <Row><Icon name="calendar" size={18} color={colors.accent}/><T variant="eyebrow">MORGEN · DAG {day + 1}</T></Row>

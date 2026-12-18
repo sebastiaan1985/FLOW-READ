@@ -12,7 +12,8 @@ export function baselineAccepted(comprehension: number, attempt: number) { retur
 export const MEASURED_EXERCISES = ['baseline', 'retest', 'reading', 'long'];
 
 /** Een meting die fysiek niet kan, wordt niet opgeslagen. */
-export function readingRejection(words: number, seconds: number, kids = false): string | null {
+export function readingRejection(words: number, seconds: number, kids = false, remainingPixels = 0): string | null {
+  if (remainingPixels > 24) return 'Er staat nog tekst onderaan. Lees verder tot de laatste regel.';
   if (seconds < 3) return 'Neem rustig de tijd om de tekst te lezen.';
   const wpm = words / seconds * 60;
   if (wpm > (kids ? 500 : 1000)) return `Dat ging erg snel: ${Math.round(wpm)} woorden per minuut. Lees de tekst echt uit, dan meten we eerlijk.`;
@@ -54,7 +55,7 @@ export type TempoReason = 'begrip-laag' | 'begrip-hoog' | 'afdwalen' | 'eigen-ke
 export type TempoDecision = {from: number; to: number; tempoStreak: number; reason: TempoReason};
 export const clampWpm = (wpm: number) => Math.max(TEMPO.min, Math.min(TEMPO.max, Math.round(wpm)));
 /** Het begintempo na een nulmeting: je gemeten tempo, binnen redelijke grenzen. */
-export function baselineTarget(wpm: number, kids: boolean) { return Math.max(kids ? TEMPO.floor.kids : TEMPO.floor.adult, Math.min(600, Math.round(wpm))); }
+export function baselineTarget(wpm: number, kids: boolean) { return Math.max(kids ? TEMPO.floor.kids : TEMPO.floor.adult, Math.min(kids ? TEMPO.ceiling.kids : 600, Math.round(wpm))); }
 /**
  * Beslist wat het oefentempo na een sessie wordt. Onder 70% begrip, of als je bij de aandachtchecks vaker afdwaalde
  * dan meelas, gaat het een stap omlaag. Na twee keer minstens 80% begrip een stap omhoog.
@@ -152,7 +153,7 @@ export function pathProgress(sessions: readonly SessionResult[], now = new Date(
   let baselineToday = false;
   for (const s of sessions) {
     // Een begintest telt als les 1, ook als je die bij de start deed in plaats van in de leerweg.
-    if (s.exerciseId === 'baseline' && !s.lessonDay) { done.add(1); if (dateKey(s.date) === today) baselineToday = true; continue; }
+    if (s.exerciseId === 'baseline' && !s.lessonDay) { if (!s.dailyId && (s.comprehension ?? 0) < BASELINE_MIN) continue; done.add(1); if (dateKey(s.date) === today) baselineToday = true; continue; }
     if (!s.lessonDay) continue;
     done.add(s.lessonDay);
     if (dateKey(s.date) === today && (todayDay === null || s.lessonDay > todayDay)) todayDay = s.lessonDay;
