@@ -26,7 +26,7 @@ export const TEXTLESS_MODES = ['rhythm', 'relax', 'eye', 'peripheral', 'groups',
 export const wordCount = (p: {text: string}) => p.text.trim().split(/\s+/).filter(Boolean).length;
 /** De tekst die de app automatisch kiest komt uit deze pool. */
 export function textPool(exerciseId: string, {kids, level}: {kids: boolean; level?: number}): Passage[] {
-  if (MEASURE.includes(exerciseId)) return TEST_PASSAGES;
+  if (MEASURE.includes(exerciseId)) return kids ? CHILD_PASSAGES : TEST_PASSAGES;
   if (kids || exerciseId === 'sprint') return CHILD_PASSAGES;
   if (exerciseId === 'long') return LONG_PASSAGES.filter(p => level === undefined || p.level === level);
   return PASSAGES;

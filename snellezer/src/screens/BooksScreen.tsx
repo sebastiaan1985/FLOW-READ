@@ -67,7 +67,7 @@ export function BooksScreen({actions}: {actions: AppActions}) {
           <T variant="eyebrow" color={ui.onForestPill}>{current.readWords > 0 ? 'VERDER LEZEN' : 'NIEUW OP JE PLANK'}</T>
           <T variant="heading" style={{fontSize: wide ? 26 : 21, lineHeight: wide ? 32 : 26}} color={ui.onForest} numberOfLines={3}>{current.title}</T>
           {!!current.author && <T color={ui.onForestMuted} numberOfLines={1}>{current.author}</T>}
-          <T color={ui.onForestMuted} style={{fontSize: 14}}>{current.readWords > 0 ? `Bladzijde ${pages(current, current.readWords).toLocaleString('nl-NL')} van ${pages(current, current.words).toLocaleString('nl-NL')} · ${Math.round(bookProgress(current) * 100)}%` : `${pages(current, current.words).toLocaleString('nl-NL')} bladzijden · nog niet begonnen`}</T>
+          <T color={ui.onForestMuted} style={{fontSize: 14}}>{current.readWords > 0 ? `Bladzijde ${pages(current, current.readWords).toLocaleString('nl-NL')} van ${pages(current, current.words).toLocaleString('nl-NL')} · ${Math.round(bookProgress(current) * 100)}%` : `${pages(current, current.words).toLocaleString('nl-NL')} ${pages(current,current.words)===1?'bladzijde':'bladzijden'} · nog niet begonnen`}</T>
         </View>
       </Row>
       <ProgressBar value={bookProgress(current)}/>

@@ -18,8 +18,9 @@ let played = false;
  * eerst rustig, dan sneller en tot slot vliegensvlug. Daarna verschijnt het logo. Tikken slaat over; met
  * "beweging verminderen" blijft er alleen een korte overgang over. De app laadt er gewoon onder door.
  */
-export function IntroAnimation({ready}: {ready: boolean}) {
+export function IntroAnimation({ready,onFinish}: {ready: boolean;onFinish:()=>void}) {
   const [visible, setVisible] = useState(!played);
+  useEffect(()=>{if(!visible)onFinish();},[visible,onFinish]);
   const cover = useRef(new Animated.Value(0)).current;
   const pages = useRef(Array.from({length: PAGES}, () => new Animated.Value(0))).current;
   const book = useRef(new Animated.Value(1)).current;

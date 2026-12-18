@@ -1,6 +1,6 @@
 import type {AppState, SessionResult} from '../types';
 import {dateKey, shiftDay} from './model.ts';
-import {effectiveWpm, median, MEASURED_EXERCISES, TEMPO} from './rules.ts';
+import {effectiveWpm, median, BASELINE_MIN, MEASURED_EXERCISES, TEMPO} from './rules.ts';
 
 /* ── Voortgang, records en beloningen ──────────────────────────────────────────
  * Eén plek voor alles wat vooruitgang meet of beloont. Snelheid telt nooit los van begrip.
@@ -39,7 +39,7 @@ const snap = (s: SessionResult): Snapshot => ({wpm: s.wpm, comprehension: s.comp
  */
 export function pathReport(state: Pick<AppState, 'sessions' | 'baseline'>) {
   const all = measured(state.sessions);
-  const baselineSession = state.sessions.find(s => s.exerciseId === 'baseline' && s.comprehension !== null);
+  const baselineSession = state.sessions.find(s => s.exerciseId === 'baseline' && s.comprehension !== null && (state.baseline ? s.wpm === state.baseline.wpm && s.comprehension === state.baseline.comprehension : s.comprehension >= BASELINE_MIN));
   const start: Snapshot | null = baselineSession ? snap(baselineSession) : state.baseline ? {wpm: state.baseline.wpm, comprehension: state.baseline.comprehension, effective: effectiveWpm(state.baseline.wpm, state.baseline.comprehension), date: ''} : null;
   const retests = state.sessions.filter(s => s.exerciseId === 'retest' && s.comprehension !== null);
   const finalSession = retests.find(s => s.lessonDay === 28) ?? retests[retests.length - 1];

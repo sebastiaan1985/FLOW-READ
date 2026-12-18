@@ -40,7 +40,7 @@ fs.writeFileSync(path.join(pub, 'index.html'), `<!DOCTYPE html>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>%WEB_TITLE%</title>
-    <meta name="description" content="Leer in 28 dagen sneller lezen, met behoud van begrip. Zonder account; alles blijft op je apparaat." />
+    <meta name="description" content="Oefen je leestempo en begrip in 28 lessen. Je begint zonder account en bewaart je voortgang lokaal." />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -61,21 +61,50 @@ fs.writeFileSync(path.join(pub, 'index.html'), `<!DOCTYPE html>
 </html>
 `);
 
-fs.writeFileSync(path.join(pub, 'register-sw.js'), `if ('serviceWorker' in navigator && location.protocol === 'https:') {
+fs.writeFileSync(path.join(pub, 'register-sw.js'), `if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
   window.addEventListener('load', () => { navigator.serviceWorker.register('/service-worker.js').catch(() => {}); });
 }
 `);
 
 // Service worker: pagina's eerst via het netwerk (zodat een nieuwe versie direct binnenkomt),
 // gehashte bestanden uit de cache. Zo werkt de app offline nadat je hem één keer hebt geopend.
-fs.writeFileSync(path.join(pub, 'service-worker.js'), `const CACHE = 'snellezer-${app.version}';
-self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(['/', '/manifest.webmanifest', '/privacy.html'])).then(() => self.skipWaiting())); });
-self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())); });
+fs.writeFileSync(path.join(pub, 'service-worker.js'), `const CACHE = 'snellezer-${app.version}-guest-1';
+self.addEventListener('push', event => {
+  event.waitUntil(self.registration.showNotification('Snellezer', {
+    body: 'Zin om even te lezen? Je dagles staat klaar.', tag:'snellezer-dag', icon:'/icons/icon-192.png'
+  }));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    const app = windows.find(client => new URL(client.url).pathname === '/');
+    if (app) return app.focus();
+    return self.clients.openWindow('/');
+  })());
+});
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(['/', '/manifest.webmanifest', '/privacy.html', '/icons/icon-192.png']);
+    const html = await (await cache.match('/')).text();
+    const scripts = Array.from(html.matchAll(/<script[^>]+src="([^"]+)"/g), match => match[1]);
+    await cache.addAll(scripts.filter(src => src.startsWith('/_expo/static/') || src === '/register-sw.js'));
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('snellezer-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).then(response => { const copy = response.clone(); caches.open(CACHE).then(cache => cache.put('/', copy)); return response; }).catch(() => caches.match(request).then(hit => hit || caches.match('/'))));
+    event.respondWith(fetch(request).then(response => { if (response.ok && new URL(request.url).pathname === '/') {
+      const copy = response.clone(); caches.open(CACHE).then(cache => cache.put('/', copy));
+    } return response; }).catch(() => caches.match(request).then(hit => hit || caches.match('/'))));
+    return;
+  }
+  if (new URL(request.url).pathname === '/register-sw.js') {
+    event.respondWith(fetch(request).catch(() => caches.match(request)));
     return;
   }
   event.respondWith(caches.match(request).then(hit => hit || fetch(request).then(response => {

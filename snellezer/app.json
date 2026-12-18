@@ -26,8 +26,7 @@
             ]
           }
         ]
-      },
-      "usesAppleSignIn": true
+      }
     },
     "android": {
       "package": "nl.slimwerken.snellezer",
@@ -78,10 +77,9 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
-      ],
-      "expo-apple-authentication"
+      ]
     ],
-    "description": "Leer in 28 dagen sneller lezen, met behoud van begrip. Inloggen met Apple of Google kan, hoeft niet; alles blijft op je apparaat.",
+    "description": "Oefen je leestempo en begrip in 28 lessen. Je begint zonder account en bewaart je voortgang lokaal.",
     "scheme": [
       "snellezer",
       "nl.slimwerken.snellezer"
