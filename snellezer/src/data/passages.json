@@ -188,9 +188,9 @@
       {
         "question": "Wat is de REM-slaap?",
         "options": [
-          "De diepste slaapfase",
-          "Een slaapfase waarbij de ogen snel bewegen",
-          "De fase vlak voor het inslapen"
+          "Het diepste deel van de slaap",
+          "De fase met snelle oogbewegingen",
+          "De overgang van wakker zijn naar slapen"
         ],
         "answer": 1
       },
@@ -335,7 +335,7 @@
       {
         "question": "Wat is de digitale kloof?",
         "options": [
-          "De ongelijkheid tussen mensen met en zonder internettoegang",
+          "Ongelijke toegang tot internet",
           "Het verschil tussen snel en langzaam internet",
           "De kloof tussen generaties qua telefoongebruik"
         ],
