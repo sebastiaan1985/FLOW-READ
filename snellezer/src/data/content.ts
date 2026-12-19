@@ -83,7 +83,8 @@ export const EXERCISES: Exercise[] = [
  {id:'catcher',title:'Woordenvanger',subtitle:'Vind het juiste woord',description:'Onthoud het zoekwoord en kies het uit de woordenwolk. Na tien rondes zie je jouw score.',skill:'focus',mode:'catcher',minutes:2,icon:'target'},
  {id:'sprint',title:'Verhalentocht',subtitle:'Een klein leesavontuur',description:'Lees een kort verhaal, woord voor woord. Daarna ontdek je hoeveel je hebt onthouden.',skill:'begrip',mode:'sprint',minutes:2,icon:'book'},
 ];
-export function getExercise(id:string) { return EXERCISES.find(e=>e.id===id) || EXERCISES[0]; }
+const recall:Exercise={id:'recall',title:'Vertel de kern na',subtitle:'In eigen woorden',description:'Haal de kern van de tekst terug.',mode:'relax',skill:'begrip',minutes:1,icon:'book'};
+export function getExercise(id:string) { if(id==='recall')return recall;return EXERCISES.find(e=>e.id===id) || EXERCISES[0]; }
 export const WEEKS = [
  {title:'Een rustig begin',subtitle:'Leer jouw tempo kennen',description:'Vind je vertrekpunt en maak ruimte voor een leesmoment.'},
  {title:'Meer in één blik',subtitle:'Van woorden naar woordgroepen',description:'Verken chunks en geef je blik wat meer ruimte.'},

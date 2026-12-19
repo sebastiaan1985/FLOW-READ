@@ -48,7 +48,8 @@ export function appendSession(state:AppState,session:SessionResult,decision?:Tem
 }
 const num=(v:any,lo:number,hi:number)=>Number.isFinite(v)?Math.max(lo,Math.min(hi,Math.round(v))):null;
 /** Bewaarde oefenvoorkeuren, binnen veilige grenzen. */
-export function cleanPrefs(p:any):AppState['prefs']{const x=p&&typeof p==='object'?p:{};return {flashMs:num(x.flashMs,60,1500),spread:num(x.spread,20,95),readMinutes:num(x.readMinutes,1,100)??10,eyeSpeed:num(x.eyeSpeed,1,10),goalWpm:num(x.goalWpm,60,1500),bookChecks:x.bookChecks!==false};}
+export const READING_MOMENTS=['Na mijn ontbijt','Als ik mijn agenda open','Na de lunch','Voor het slapengaan'];
+export function cleanPrefs(p:any):AppState['prefs']{const x=p&&typeof p==='object'?p:{};return {...(READING_MOMENTS.includes(x.readingMoment)?{readingMoment:x.readingMoment}:{}),flashMs:num(x.flashMs,60,1500),spread:num(x.spread,20,95),readMinutes:num(x.readMinutes,1,100)??10,eyeSpeed:num(x.eyeSpeed,1,10),goalWpm:num(x.goalWpm,60,1500),bookChecks:x.bookChecks!==false};}
 const validQuestion=(q:any):q is Question=>q&&typeof q.question==='string'&&Array.isArray(q.options)&&q.options.length>=2&&q.options.every((o:any)=>typeof o==='string')&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length;
 export function hydrate(raw:string|null):AppState {
  if(!raw)return initialState;

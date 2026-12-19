@@ -140,3 +140,20 @@ export const EYE_TRAINING=['peripheral','eye','eight','focusswitch'];
 export const RELAX_EXERCISES=['relax','palming','rhythm'];
 /** Oogtraining deze week: aantal sessies, met vijf als weekdoel. */
 export function eyeWeek(sessions:readonly {exerciseId:string;date:string}[],now=new Date()){const from=new Date(now);from.setDate(from.getDate()-6);from.setHours(0,0,0,0);return sessions.filter(x=>EYE_TRAINING.includes(x.exerciseId)&&new Date(x.date)>=from).length;}
+
+/** Vergelijk dezelfde twee toetsen. De mediaan omvat ook andere leesteksten. */
+export function readingSummary(r: ReturnType<typeof pathReport>) {
+  if(!r.start || !r.end) return null;
+  const pace = r.wpmGain>0?'sneller':r.wpmGain<0?'rustiger':'even snel';
+  const score = r.comprehensionChange>0?'een groter deel van de vragen goed':r.comprehensionChange<0?'een kleiner deel van de vragen goed':'hetzelfde percentage vragen goed';
+  const comparison = `Je las ${pace} dan bij je begintest en had ${score}.`;
+  const medianChange=r.sustainedEnd-r.sustainedStart;
+  const mixed=r.measurements>=6 && r.sustainedStart>0 && medianChange*r.wpmGain<0;
+  const context=mixed
+    ? `Over meerdere teksten is het beeld anders. Je effectieve tempo ging van ${r.sustainedStart} naar ${r.sustainedEnd} woorden per minuut. Dit vergelijkt de middelste score van je eerste en laatste drie metingen, met de goede antwoorden meegerekend.`
+    : null;
+  const next = r.comprehensionChange<0 || r.end.comprehension<TEMPO.gate || (mixed && medianChange<0)
+    ? 'Lees morgen een alinea op je gemak en vertel de kern na zonder terug te kijken.'
+    : 'Kies morgen een artikel. Stel bij de titel één vraag en geef na afloop antwoord in eigen woorden.';
+  return {comparison,context,next};
+}
