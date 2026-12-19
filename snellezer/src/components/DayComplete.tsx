@@ -1,12 +1,12 @@
 import React from 'react';
-import {View} from 'react-native';
+import {Pressable,View} from 'react-native';
 import {BookSunrise,LessonMarks} from './BookSunrise';
-import {T, Button, Card, Icon, Pill, Row, Screen} from './UI';
+import {T, Button, Card, Icon, Row, Screen} from './UI';
 import {colors, ui} from '../design';
-import {feel} from '../state/feedback';
+import {feel,useReduceMotion} from '../state/feedback';
 import {dateKey} from '../state/model';
 import {lessonForDay, type Lesson} from '../data/lessons';
-import {Celebration, type CelebrationSize} from './Celebration';
+import {ReadingAward} from './ReadingAward';
 import {PathReport} from './PathReport';
 import {useApp} from '../state/AppProvider';
 import {consistency} from '../state/progress';
@@ -17,10 +17,10 @@ import type {SessionResult} from '../types';
 
 /** Het slot van een lesdag: wat je deed, wat het opleverde en wat morgen komt. */
 /** Weekmijlpalen: elke week een iets grotere viering. De eindviering na dag 28 is het grootst. */
-const WEEK: Record<number, {size: CelebrationSize; title: string; body: string}> = {
-  1: {size: 'medium', title: 'Week 1 voltooid', body: 'Je fundament staat: je weet hoe je leest en je hebt de eerste technieken geprobeerd.'},
-  2: {size: 'large', title: 'Week 2 voltooid – je bent halverwege', body: 'Je blikveld is aan het groeien. Woordgroepen en perifeer zien worden steeds gewoner.'},
-  3: {size: 'huge', title: 'Week 3 voltooid – nog één week', body: 'Snelheid mét begrip: precies wat je deze week hebt geoefend. De laatste week breng je alles samen.'},
+const WEEK: Record<number, {title: string; body: string}> = {
+  1: {title: 'Week 1 voltooid', body: 'Je fundament staat: je weet hoe je leest en je hebt de eerste technieken geprobeerd.'},
+  2: {title: 'Week 2 voltooid – je bent halverwege', body: 'Je blikveld is aan het groeien. Woordgroepen en perifeer zien worden steeds gewoner.'},
+  3: {title: 'Week 3 voltooid – nog één week', body: 'Snelheid mét begrip: precies wat je deze week hebt geoefend. De laatste week breng je alles samen.'},
 };
 
 export function DayComplete({day, lesson, lessonDone, sessions, streak, onClose}: {day: number; lesson: Lesson | null; lessonDone: boolean; sessions: readonly SessionResult[]; streak: number; onClose: () => void}) {
@@ -29,6 +29,8 @@ export function DayComplete({day, lesson, lessonDone, sessions, streak, onClose}
   // Een mijlpaal viert maar één keer: bij de eerste keer dat de week rond is.
   const week = lesson && lessonDone && day % 7 === 0 ? day / 7 : 0;
   const key = week === 4 ? 'path-28' : week ? `week-${week}` : '';
+  const reduced=useReduceMotion();
+  const [replay,setReplay]=React.useState(0);
   const [firstTime] = React.useState(() => !!key && !state.celebrated.includes(key));
   React.useEffect(() => { if (key && firstTime) markCelebrated(key); }, []);
   if (week === 4) return <PathComplete onClose={onClose} celebrate={firstTime} streak={streak}/>;
@@ -44,11 +46,17 @@ export function DayComplete({day, lesson, lessonDone, sessions, streak, onClose}
   const days = pathProgress(sessions).completed;
   const practice = state.profile.goal==='study'?'Vat na je volgende studietekst de kern samen zonder terug te kijken.':state.profile.goal==='work'?'Lees morgen een werkmail en benoem daarna in één zin wat er van je wordt gevraagd.':'Sluit na een hoofdstuk je boek en vertel jezelf wat er veranderde.';
   return <Screen style={{maxWidth:620,gap:18,paddingTop:14}} footer={<Button title="Terug naar vandaag" icon="arrow" onPress={onClose}/>}>
-    <View style={{backgroundColor:ui.forest,borderRadius:30,paddingHorizontal:22,paddingTop:15,paddingBottom:21,gap:12}}>
-      <BookSunrise height={146}/>
+    <View style={{backgroundColor:week?'#07352F':ui.forest,borderRadius:30,overflow:'hidden'}}>
+      {week>0?<ReadingAward week={week} key={replay} play={firstTime||replay>0}/>:<View style={{paddingTop:15}}><BookSunrise height={146}/></View>}
+      {week>0&&!reduced&&<Pressable accessibilityRole="button" accessibilityLabel="Speel de viering nog eens" onPress={()=>setReplay(n=>n+1)}
+        style={{position:'absolute',top:6,right:6,width:44,height:44,alignItems:'center',justifyContent:'center'}}>
+        <Icon name="refresh" color={ui.onForest} size={19}/>
+      </Pressable>}
+      <View style={{paddingHorizontal:22,paddingTop:12,paddingBottom:21,gap:12}}>
       <T variant="title" color={ui.onForest} style={{fontSize:29,lineHeight:34,textAlign:'center'}} accessibilityRole="header">{lesson && lessonDone ? day===1?'Je eerste les zit erop.':`Les ${day} gehaald.`:'Mooi gedaan vandaag.'}</T>
       {lesson && <><LessonMarks days={days} current={day}/>
         <Row style={{justifyContent:'space-between'}}><T variant="label" color={ui.onForest}>Week {lesson.week}</T><T variant="caption" color={ui.onForestMuted}>{days.length} van 28 lessen</T></Row></>}
+      </View>
     </View>
     <Row style={{gap:12}}>
       <Stat value={`${minutes}`} label={minutes === 1 ? 'minuut geoefend' : 'minuten geoefend'}/>
@@ -75,26 +83,26 @@ export function DayComplete({day, lesson, lessonDone, sessions, streak, onClose}
       <T color={ui.muted}>{next.what}</T>
     </Card> : lesson ? <Card style={{gap:8}}><T variant="label">Je hebt alle 28 lessen gedaan.</T><T color={ui.muted}>Bekijk bij Voortgang wat de vier weken je hebben opgeleverd. De lessen blijven beschikbaar om te herhalen.</T></Card>
       : <T color={ui.muted} style={{textAlign:'center'}}>Morgen staat er weer een nieuwe voor je klaar.</T>}
-    {week > 0 && firstTime && <Celebration size={WEEK[week].size}/>}
   </Screen>;
 }
 
 /** De eindviering na 28 dagen: groter dan de weekmijlpalen, met de vergelijking tussen dag 1 en dag 28. */
 function PathComplete({onClose, celebrate, streak}: {onClose: () => void; celebrate: boolean; streak: number}) {
   const {state} = useApp();
+  const reduced=useReduceMotion();
   const [again, setAgain] = React.useState(0);
   return <Screen style={{maxWidth:680}} footer={<><Button title="Verder trainen en records verbeteren" icon="arrow" onPress={onClose}/></>}>
-    <View style={{alignItems:'center', gap:14, paddingTop:20}}>
-      <View style={{width:120, height:120, borderRadius:60, backgroundColor:colors.tintSun, alignItems:'center', justifyContent:'center'}}><Icon name="trophy" size={58} color={colors.accent}/></View>
-      <Pill label="ACHIEVEMENT · 28 DAGEN VOLTOOID" icon="star" background={colors.tintSun} color={ui.forestInk}/>
-      <T variant="title" style={{textAlign:'center'}} accessibilityRole="header">De leerweg zit erop.</T>
-      <T color={ui.muted} style={{textAlign:'center', maxWidth:460}}>Vier weken, achtentwintig lessen. Hieronder zie je wat het je opleverde: je tempo, je begrip en hoe constant je nu leest.</T>
+    <View style={{borderRadius:30,overflow:'hidden',backgroundColor:'#07352F'}}>
+      <ReadingAward key={again} week={4} play={celebrate||again>0}/>
+      <View style={{alignItems:'center',paddingHorizontal:16,paddingTop:16,paddingBottom:24,gap:7}}>
+        <T variant="eyebrow" color="#FFDA86">28 VAN 28 LESSEN</T>
+        <T variant="title" color={ui.onForest} style={{textAlign:'center'}} accessibilityRole="header">De leerweg zit erop.</T>
+      </View>
     </View>
+    {!reduced&&<Button title="Speel de viering nog eens" secondary icon="sparkles" onPress={()=>setAgain(n=>n+1)}/>}
     <PathReport state={state}/>
     <Row style={{gap:12}}><Stat value={`${streak}`} label={streak === 1 ? 'dag op rij' : 'dagen op rij'}/><Stat value={`${state.sessions.length}`} label="oefeningen gedaan"/></Row>
     <Card style={{gap:8}}><T variant="label">Hoe nu verder?</T><T color={ui.muted}>De lessen blijven beschikbaar om te herhalen. Probeer je records te verbeteren, met behoud van begrip. Een hoger tempo telt pas als je de inhoud meeneemt.</T></Card>
-    <Button title="Speel de viering nog eens" secondary icon="sparkles" onPress={() => setAgain(n => n + 1)}/>
-    {(celebrate || again > 0) && <Celebration key={again} size="grand"/>}
   </Screen>;
 }
 

@@ -1,9 +1,11 @@
 import React, {useEffect, useRef} from 'react';
-import {Animated, Easing, Platform, View} from 'react-native';
+import {Animated, Easing, Platform, Pressable, View} from 'react-native';
 import Svg, {Circle, Ellipse, G, Path} from 'react-native-svg';
 import {useReduceMotion} from '../state/feedback';
 import {Button,Screen,T} from './UI';
-import {ui} from '../design';
+import {IntroAnimation} from './IntroAnimation';
+import {ReadingAward} from './ReadingAward';
+import {ui,colors} from '../design';
 
 function Pine({x,y,h,ink}:{x:number;y:number;h:number;ink:string}) {
   return <G transform={`translate(${x} ${y}) scale(${h/50})`}>
@@ -74,16 +76,35 @@ export function LessonMarks({days,current}:{days:number[];current:number}) {
   </View>;
 }
 
-export function SunriseScreen({onBack}:{onBack:()=>void}) {
+const labels=['Zonsopkomst','Week 1','Week 2','Week 3','Finale'];
+export function SunriseScreen({onBack,initial=0}:{onBack:()=>void;initial?:number}) {
   const [play,replay]=React.useState(0);
+  const [week,choose]=React.useState(initial);
+  const [intro,show]=React.useState(false);
   const reduce=useReduceMotion();
-  return <Screen style={{maxWidth:550,justifyContent:'center',gap:18}}>
-    <View style={{backgroundColor:ui.forest,borderRadius:28,padding:22,gap:12}}>
-      <BookSunrise key={play} height={200}/>
-      <T variant="title" color={ui.onForest} style={{textAlign:'center'}}>De zonsopkomst</T>
-      <T variant="body" color={ui.onForestMuted} style={{textAlign:'center'}}>{reduce?'Je apparaat staat op minder beweging. Daarom zie je de illustratie zonder animatie.':'Bij je eerste bezoek en na een dagles komt de zon op tussen de bladzijden.'}</T>
-    </View>
-    {!reduce&&<Button title="Speel opnieuw" icon="refresh" onPress={()=>replay(n=>n+1)}/>}
-    <Button title="Terug naar Snellezer" secondary onPress={onBack}/>
-  </Screen>;
+  const close=React.useCallback(()=>show(false),[]);
+  return <View style={{flex:1}}>
+    <Screen style={{maxWidth:550,gap:16}}>
+      <T variant="title" accessibilityRole="header">Animaties</T>
+      <View style={{backgroundColor:week?'#07352F':ui.forest,borderRadius:28,overflow:'hidden'}}>
+        {week?<ReadingAward key={week+'-'+play} week={week}/>:<BookSunrise key={play} height={236}/>}
+        <View style={{paddingHorizontal:18,paddingTop:12,paddingBottom:22,gap:6}}>
+          <T variant="title" color={ui.onForest} style={{textAlign:'center'}}>{week===4?'De gouden beker':week?'Medaille van week '+week:'De zonsopkomst'}</T>
+          <T variant="caption" color={ui.onForestMuted} style={{textAlign:'center'}}>{week?'Na les '+week*7+' van de leerweg':'Bij je eerste bezoek en na een dagles'}</T>
+        </View>
+      </View>
+      <View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>
+        {labels.map((label,i)=><Pressable key={label} accessibilityRole="button" accessibilityState={{selected:week===i}} onPress={()=>{choose(i);replay(n=>n+1);}}
+          style={{flexGrow:1,alignItems:'center',justifyContent:'center',minHeight:44,borderRadius:22,paddingHorizontal:12,backgroundColor:week===i?ui.forest:ui.forestSoft}}>
+          <T variant="label" style={{fontSize:14}} color={week===i?ui.onForest:colors.ink}>{label}</T>
+        </Pressable>)}
+      </View>
+      {reduce?<T variant="caption" color={ui.muted}>Je apparaat staat op minder beweging. Daarom zie je de illustraties zonder animatie.</T>:<>
+        <Button title="Speel opnieuw" icon="refresh" onPress={()=>replay(n=>n+1)}/>
+        <Button title="Bekijk de boekopening" secondary icon="book" onPress={()=>show(true)}/>
+      </>}
+      <Button title="Terug naar Snellezer" secondary onPress={onBack}/>
+    </Screen>
+    {intro&&<IntroAnimation replay ready onFinish={close}/>}
+  </View>;
 }
