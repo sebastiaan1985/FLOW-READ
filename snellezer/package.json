@@ -49,6 +49,7 @@
     "export:web": "expo export --platform web",
     "export:ios": "expo export --platform ios",
     "build:web": "node scripts/copy-pdfjs.mjs && expo export --platform web",
+    "postbuild:web": "node scripts/cache-motion.mjs",
     "web:extras": "node --experimental-strip-types scripts/web-extras.mjs",
     "check": "npm run typecheck && npm test"
   },
