@@ -1,4 +1,10 @@
-# Snellezer · binnenkort
+# Websitevoorvertoningen
+
+Deze map op de appbranch bevat een oude kopie van de promotiesite. De actuele site en haar eigen Vercel-configuratie staan op `main` in `snellezer-site/`. Maak websitewijzigingen en bijbehorende voorvertoningen vanaf die branch.
+
+Op `design-snellezer` en daarvan afgeleide branches voorkomt de lokale `vercel.json` dat het websiteproject de app probeert te bouwen. Het appproject blijft de configuratie in de hoofdmap gebruiken. Neem deze lokale configuratie niet over op `main`.
+
+## Oorspronkelijke notities bij de oude kopie
 
 Losse promotiepagina voor de app, los van de webapp in `snellezer/`. Eén bestand zonder build: afbeeldingen staan er als data-URI in, lettertypen komen van Google Fonts.
 
