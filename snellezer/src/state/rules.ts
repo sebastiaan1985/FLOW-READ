@@ -86,9 +86,9 @@ export function tempoNote(decision: TempoDecision | TempoReason, fromArg?: numbe
   const {reason, from, to} = typeof decision === 'object' && decision !== null ? decision : {reason: decision, from: fromArg ?? 0, to: toArg ?? 0};
   if (!reason || from === to) return null;
   if (reason === 'afdwalen') return `Je dwaalde vaker af dan je meelas. Je oefentempo gaat daarom van ${from} naar ${to} woorden per minuut, zodat je aandacht het beter bijhoudt.`;
-  if (reason === 'begrip-laag') return `Je begreep minder dan ${TEMPO.gate}% van de tekst. Je oefentempo gaat daarom van ${from} naar ${to} woorden per minuut, zodat er meer ruimte is voor de inhoud.`;
+  if (reason === 'begrip-laag') return `Je had minder dan ${TEMPO.gate}% van de vragen goed. Je oefentempo gaat daarom van ${from} naar ${to} woorden per minuut, zodat er meer ruimte is voor de inhoud.`;
   if (reason === 'eigen-keuze') return `Je koos zelf een tempo. Je oefentempo is nu ${to} woorden per minuut (was ${from}).`;
-  return `${TEMPO.riseAfter === 2 ? 'Twee keer' : `${TEMPO.riseAfter} keer`} achter elkaar begreep je minstens ${TEMPO.rise}%. Je oefentempo gaat daarom van ${from} naar ${to} woorden per minuut.`;
+  return `${TEMPO.riseAfter === 2 ? 'Twee keer' : `${TEMPO.riseAfter} keer`} achter elkaar had je minstens ${TEMPO.rise}% van de vragen goed. Je oefentempo gaat daarom van ${from} naar ${to} woorden per minuut.`;
 }
 
 /**
@@ -175,7 +175,7 @@ export function lessonPlanIds(lesson: Lesson, sessions: readonly SessionResult[]
 /** Terugkoppeling die de uitslag aan de techniek van vandaag koppelt. */
 export function lessonFeedback(lesson: Lesson, r: {wpm: number; comprehension: number | null; score?: number; baselineEffective?: number}): string {
   if (r.comprehension !== null && r.comprehension < COMPREHENSION_GATE)
-    return `Je begrip kwam uit op ${r.comprehension}%. Een techniek werkt pas als je de inhoud meeneemt. Probeer het nog eens op een lager tempo.`;
+    return `Je had ${r.comprehension}% goed. Kijk hieronder welke antwoorden je miste. Probeer de volgende tekst op een lager tempo.`;
   switch (lesson.measure) {
     case 'effectief': {
       const eff = effectiveWpm(r.wpm, r.comprehension);
@@ -187,14 +187,14 @@ export function lessonFeedback(lesson: Lesson, r: {wpm: number; comprehension: n
     case 'begrip':
       return r.comprehension === null
         ? `Je oefende op ${r.wpm} woorden per minuut met de techniek van vandaag.`
-        : !r.wpm ? `Je hield ${r.comprehension}% begrip vast, met de techniek van vandaag.`
-        : `Op ${r.wpm} woorden per minuut hield je ${r.comprehension}% begrip vast, met de techniek van vandaag. Zo wordt het een gewoonte.`;
+        : !r.wpm ? `Je had ${r.comprehension}% goed. Welke zin gaf je de beste aanwijzing voor de hoofdgedachte?`
+        : `Je had ${r.comprehension}% goed bij dit oefentempo. Kun je de kern nog in één zin vertellen?`;
     case 'wpm':
-      return r.wpm ? `Je las met ${r.wpm} woorden per minuut. Merk je verschil met gisteren?` : 'Je hebt de techniek van vandaag toegepast.';
+      return r.wpm ? `Je oefende op ${r.wpm} woorden per minuut. Probeer straks zonder begeleiding de kern vast te houden.` : 'Je hebt de techniek van vandaag toegepast.';
     case 'herkenning':
-      return r.score !== undefined ? `Je herkende ${r.score} van de 10. Het mag lastig voelen; zo groeit je blikveld.` : 'Je hebt de techniek van vandaag geoefend.';
+      return r.score !== undefined ? `Je herkende ${r.score} van de 10. ${r.score<7?'Neem de volgende keer iets meer kijktijd.':'Probeer bij het volgende paar beide woorden in de juiste volgorde te onthouden.'}` : 'Lees na het vinden van een zoekwoord de hele zin. Dan weet je of je het juiste gegeven hebt.';
     default:
-      return 'Rust hoort bij de training. Ontspannen ogen maken grotere sprongen.';
+      return 'Merk op hoe je nu zit. Kies voor de volgende tekst een afstand die prettig voelt.';
   }
 }
 
