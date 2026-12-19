@@ -62,13 +62,13 @@ export const PRACTICE: Record<number, Practice> = {
     next: 'Gebruik straks je vinger als gids bij de eerste drie regels. Probeer het daarna zonder.',
   },
   6: {
-    title: 'Vind je plek terug',
-    idea: 'Wil je even wegkijken? Onthoud eerst de laatste volledige gedachte. Zo heb je een aanknopingspunt als je terugkomt.',
+    title: 'Wat weet je al zeker?',
+    idea: 'Stel jezelf voor het lezen een vraag. Wat deed Noor als laatste? Kijk welk antwoord je echt uit de tekst kunt halen.',
     sample: 'De lucht werd donker. Noor zocht haar paraplu. Even later…',
-    prompt: 'Kijk even weg. Wat deed Noor als laatste?',
+    prompt: 'Wat deed Noor als laatste?',
     options: ['Ze klapte haar paraplu open.', 'Ze zocht haar paraplu.'], correct: 1, recall: true,
     explain: '‘Zocht’ is het laatste wat je weet. Of de paraplu al open is, lees je nog niet.',
-    next: 'Kijk na een alinea even weg en haal de laatste gedachte terug voor je verder leest.',
+    next: 'Probeer na een paar groepjes de laatste gedachte in je eigen woorden te herhalen.',
   },
   7: {
     title: 'Vergelijk twee leesrondes',
@@ -86,7 +86,7 @@ export const PRACTICE: Record<number, Practice> = {
     prompt: 'Welke indeling houdt het onderwerp van de zin bij elkaar?',
     options: ['De laatste trein  /  vertrekt om negen uur.', 'De laatste  /  trein vertrekt om negen uur.'], correct: 0,
     explain: '‘De laatste trein’ hoort bij elkaar. Als het scherm de woorden splitst, kun je ze in gedachten weer verbinden.',
-    next: 'Onthoud straks beide woorden van elk paar. Probeer er één beeld bij te bedenken.',
+    next: 'Lees vijf zinsdelen. Kijk welke woorden samen een plek, tijd of beeld vormen.',
   },
   9: {
     title: 'Drie woorden, één plek',
@@ -113,7 +113,7 @@ export const PRACTICE: Record<number, Practice> = {
     prompt: 'Welke conclusie klopt?',
     options: ['De trein rijdt vandaag niet.', 'De trein slaat Tilburg over.'], correct: 1,
     explain: '‘Niet’ hoort bij ‘via Tilburg’. De route verandert. De zin zegt nergens dat de rit vervalt.',
-    next: 'Let bij de flits op beide woorden, ook als er één veel korter is.',
+    next: 'Let in elk zinsdeel op woorden zoals ‘pas’, ‘alleen’ en ‘tenzij’.',
   },
   12: {
     title: 'Een paar als één beeld',
@@ -125,8 +125,8 @@ export const PRACTICE: Record<number, Practice> = {
     next: 'Probeer nu een beeld te vormen bij de woorden die in de tekst bij elkaar horen.',
   },
   13: {
-    title: 'Let op de volgorde',
-    idea: 'Twee woorden herkennen is één stap. Probeer ook te onthouden welk woord links stond.',
+    title: 'Bijna hetzelfde woord',
+    idea: 'Kijk naar het einde van elk woord. Welke letters maken het verschil?',
     sample: 'haven       •       hamer',
     prompt: 'Wat stond links van de stip?',
     options: ['hamer', 'haven'], correct: 1, recall: true,
@@ -185,7 +185,7 @@ export const PRACTICE: Record<number, Practice> = {
     prompt: 'Van welk spoor vertrekt de trein naar Leiden na 08.20?',
     options: ['Spoor 9', 'Spoor 4'], correct: 0,
     explain: 'Leiden komt twee keer voor. Alleen 08.24 valt na 08.20. Op dezelfde regel staat spoor 9.',
-    next: 'Bij de flits moet je twee woorden herkennen. Houd je blik bij de stip en onthoud het paar.',
+    next: 'Zoek nu het juiste gegeven in vijf korte berichten. Lees ook de woorden naast het getal.',
   },
   20: {
     title: 'Kies je versnelling',

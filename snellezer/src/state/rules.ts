@@ -168,14 +168,28 @@ export function pathProgress(sessions: readonly SessionResult[], now = new Date(
 /** De drie oefeningen van een lesdag: de techniek, een toepassing, en rust. Helpt de tempo-push je niet, dan vervalt hij als extra oefening. */
 export function lessonPlanIds(lesson: Lesson, sessions: readonly SessionResult[] = []): string[] {
   const closing = lesson.support === 'relax' ? 'rhythm' : 'relax';
-  const support = lesson.support === 'push' && !pushPlan(sessions).extra ? 'chunks' : lesson.support;
+  const fallback = lesson.exerciseId === 'chunks' ? 'reading' : 'chunks';
+  const support = lesson.support === 'push' && !pushPlan(sessions).extra ? fallback : lesson.support;
   return [...new Set([lesson.exerciseId, support, closing])];
 }
 
+// Eerder afgeronde trainingen blijven hervatbaar na een wijziging in de lesvolgorde.
+export function planForDate(lesson:Lesson,sessions:readonly SessionResult[],dayKey:string){
+  const ids=lessonPlanIds(lesson,sessions);
+  const completed=new Set(sessions.filter(s=>s.dailyId===dayKey).map(s=>s.exerciseId));
+  if(lesson.day===6 && completed.has('eye')) return ['eye','reading','relax'];
+  if([11,13,19].includes(lesson.day) && completed.has('peripheral')) {
+    return ids.map(id=>id==='groups'?'peripheral':id);
+  }
+  if(lesson.support==='push' && completed.has('push')) ids[1]='push';
+  return ids;
+}
+
 /** Terugkoppeling die de uitslag aan de techniek van vandaag koppelt. */
-export function lessonFeedback(lesson: Lesson, r: {wpm: number; comprehension: number | null; score?: number; baselineEffective?: number}): string {
+export function lessonFeedback(lesson: Lesson, r: {wpm: number; comprehension: number | null; score?: number; rounds?: number; baselineEffective?: number}): string {
   if (r.comprehension !== null && r.comprehension < COMPREHENSION_GATE)
     return `Je had ${r.comprehension}% goed. Kijk hieronder welke antwoorden je miste. Probeer de volgende tekst op een lager tempo.`;
+  if(r.rounds===5 && r.score!==undefined) return `Je had ${r.score} van de 5 goed. Probeer bij de volgende tekst te benoemen welk woord het verschil maakt.`;
   switch (lesson.measure) {
     case 'effectief': {
       const eff = effectiveWpm(r.wpm, r.comprehension);

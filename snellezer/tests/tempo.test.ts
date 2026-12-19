@@ -43,6 +43,7 @@ test('tempo push gets lighter when it does not help and drops out as an extra ex
   const plan=pushPlan(sessions);
   assert.equal(plan.factor,1.1);assert.equal(plan.extra,false);
   const withPush=LESSONS.find(l=>l.support==='push')!;
+  assert.deepEqual(lessonPlanIds(lessonForDay(27),sessions),['chunks','reading','relax']);
   assert.ok(!lessonPlanIds(withPush,sessions).includes('push'));
   assert.ok(lessonPlanIds(withPush,[]).includes('push'));
 });

@@ -1,6 +1,7 @@
 /** The next unfinished exercise, regardless of completion order or duplicates. */
 export function nextDailyStep(plan: readonly {id:string}[], sessions: readonly {exerciseId:string;dailyId?:string}[], day:string) {
   const completed=new Set(sessions.filter(s=>s.dailyId===day).map(s=>s.exerciseId));
+  if(completed.has('recall'))completed.add('relax');
   const next=plan.findIndex(exercise=>!completed.has(exercise.id));
   return next<0?plan.length:next;
 }

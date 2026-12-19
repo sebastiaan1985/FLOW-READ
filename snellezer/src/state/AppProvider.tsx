@@ -4,7 +4,7 @@ import {testModeAllowed} from './testMode';
 import type {AppState,Exercise,Profile,ReadingSettings,SavedText,SessionResult} from '../types';
 import {getExercise} from '../data/content';
 import {initialState,deriveStats,appendSession,hydrate,dateKey} from './model';
-import {pathProgress,lessonPlanIds,effectiveWpm,baselineTarget,MEASURED_EXERCISES,type TempoDecision} from './rules';
+import {pathProgress,planForDate,effectiveWpm,baselineTarget,MEASURED_EXERCISES,type TempoDecision} from './rules';
 import type {BookMeta} from './books';
 import {deleteBookContent} from './bookStore';
 import {rememberAppearance} from './appearance';
@@ -54,12 +54,13 @@ export function useApp(){const c=useContext(Context);if(!c)throw new Error('AppP
 export function dailyLesson(state:AppState,now=new Date(),dayOverride?:number):{lesson:Lesson|null;plan:Exercise[];day:number;doneToday:boolean;finished:boolean}{
  const progress=pathProgress(state.sessions,now);
  // Testmodus: een gekozen lesdag openen, los van de kalender.
- if(dayOverride){const l=lessonForDay(dayOverride);return {lesson:l,plan:lessonPlanIds(l,state.sessions).map(getExercise),day:l.day,doneToday:false,finished:progress.finished};}
+ if(dayOverride){const l=lessonForDay(dayOverride);return {lesson:l,plan:planForDate(l,state.sessions,`${dateKey(now)}#dag${l.day}`).map(getExercise),day:l.day,doneToday:false,finished:progress.finished};}
  if(state.kidsMode)return {lesson:null,plan:['sprint','wordflash','relax'].map(getExercise),day:progress.day,doneToday:progress.doneToday,finished:progress.finished};
  // Na dag 28 herhaal je de lessen, zodat er altijd een les van vandaag is.
  const reviewDay=2+(new Set(state.sessions.map(s=>dateKey(s.date))).size%27);
  const lesson=lessonForDay(progress.finished&&!progress.doneToday?reviewDay:progress.day);
- return {lesson,plan:lessonPlanIds(lesson,state.sessions).map(getExercise),day:lesson.day,doneToday:progress.doneToday,finished:progress.finished};
+ const ids=planForDate(lesson,state.sessions,dateKey(now));
+ return {lesson,plan:ids.map(getExercise),day:lesson.day,doneToday:progress.doneToday,finished:progress.finished};
 }
 export function buildDailyPlan(state:AppState){return dailyLesson(state).plan;}
 export function getBadges(state:AppState){const s=deriveStats(state);const path=pathProgress(state.sessions);return [

@@ -6,6 +6,7 @@ import {colors, ui} from '../design';
 import {feel,useReduceMotion} from '../state/feedback';
 import {dateKey} from '../state/model';
 import {lessonForDay, type Lesson} from '../data/lessons';
+import {ReadingMoment} from './AppliedReading';
 import {ReadingAward} from './ReadingAward';
 import {PathReport} from './PathReport';
 import {useApp} from '../state/AppProvider';
@@ -19,7 +20,7 @@ import type {SessionResult} from '../types';
 /** Weekmijlpalen: elke week een iets grotere viering. De eindviering na dag 28 is het grootst. */
 const WEEK: Record<number, {title: string; body: string}> = {
   1: {title: 'Week 1 voltooid', body: 'Je fundament staat: je weet hoe je leest en je hebt de eerste technieken geprobeerd.'},
-  2: {title: 'Week 2 voltooid – je bent halverwege', body: 'Je blikveld is aan het groeien. Woordgroepen en perifeer zien worden steeds gewoner.'},
+  2: {title: 'Week 2 voltooid – je bent halverwege', body: 'Je hebt geoefend met zinsdelen, woordvolgorde en het verschil dat één letter kan maken.'},
   3: {title: 'Week 3 voltooid – nog één week', body: 'Snelheid mét begrip: precies wat je deze week hebt geoefend. De laatste week breng je alles samen.'},
 };
 
@@ -77,6 +78,7 @@ export function DayComplete({day, lesson, lessonDone, sessions, streak, onClose}
       <T variant="label" style={{fontSize:17}}>{lesson.title}</T>
       <T color={ui.muted}>{day===1&&state.baseline?`Je las ${state.baseline.wpm} woorden per minuut en had ${Math.round(state.baseline.comprehension/20)} van de 5 vragen goed. ${practice}`:lesson.why}</T>
     </Card>}
+    {lesson&&day===27&&<ReadingMoment/>}
     {next ? <Card style={{gap:8}}>
       <Row><Icon name="calendar" size={18} color={colors.accent}/><T variant="eyebrow">MORGEN · DAG {day + 1}</T></Row>
       <T variant="label" style={{fontSize:17}}>{next.title}</T>
@@ -91,7 +93,7 @@ function PathComplete({onClose, celebrate, streak}: {onClose: () => void; celebr
   const {state} = useApp();
   const reduced=useReduceMotion();
   const [again, setAgain] = React.useState(0);
-  return <Screen style={{maxWidth:680}} footer={<><Button title="Verder trainen en records verbeteren" icon="arrow" onPress={onClose}/></>}>
+  return <Screen style={{maxWidth:680}} footer={<><Button title="Terug naar vandaag" icon="arrow" onPress={onClose}/></>}>
     <View style={{borderRadius:30,overflow:'hidden',backgroundColor:'#07352F'}}>
       <ReadingAward key={again} week={4} play={celebrate||again>0}/>
       <View style={{alignItems:'center',paddingHorizontal:16,paddingTop:16,paddingBottom:24,gap:7}}>
@@ -102,7 +104,7 @@ function PathComplete({onClose, celebrate, streak}: {onClose: () => void; celebr
     {!reduced&&<Button title="Speel de viering nog eens" secondary icon="sparkles" onPress={()=>setAgain(n=>n+1)}/>}
     <PathReport state={state}/>
     <Row style={{gap:12}}><Stat value={`${streak}`} label={streak === 1 ? 'dag op rij' : 'dagen op rij'}/><Stat value={`${state.sessions.length}`} label="oefeningen gedaan"/></Row>
-    <Card style={{gap:8}}><T variant="label">Hoe nu verder?</T><T color={ui.muted}>De lessen blijven beschikbaar om te herhalen. Probeer je records te verbeteren, met behoud van begrip. Een hoger tempo telt pas als je de inhoud meeneemt.</T></Card>
+    <ReadingMoment/>
   </Screen>;
 }
 
