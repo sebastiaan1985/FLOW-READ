@@ -146,9 +146,9 @@ export function pickPassage<P extends Passage>(allPool: readonly P[], sessions: 
 export type PathProgress = {day: number; doneToday: boolean; completed: number[]; finished: boolean};
 
 /** Waar sta je in de 28 dagen? Eén les per kalenderdag; een gemiste dag is geen achterstand. */
-export function pathProgress(sessions: readonly SessionResult[], now = new Date()): PathProgress {
+export function pathProgress(sessions: readonly SessionResult[], now = new Date(), restored: readonly number[] = []): PathProgress {
   const today = dateKey(now);
-  const done = new Set<number>();
+  const done = new Set<number>(restored);
   let todayDay: number | null = null;
   let baselineToday = false;
   for (const s of sessions) {

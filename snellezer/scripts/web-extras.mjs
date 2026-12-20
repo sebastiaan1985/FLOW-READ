@@ -68,7 +68,7 @@ fs.writeFileSync(path.join(pub, 'register-sw.js'), `if ('serviceWorker' in navig
 
 // Service worker: pagina's eerst via het netwerk (zodat een nieuwe versie direct binnenkomt),
 // gehashte bestanden uit de cache. Zo werkt de app offline nadat je hem één keer hebt geopend.
-fs.writeFileSync(path.join(pub, 'service-worker.js'), `const CACHE = 'snellezer-${app.version}-guest-1';
+fs.writeFileSync(path.join(pub, 'service-worker.js'), `const CACHE = 'snellezer-${app.version}-reader-2';
 self.addEventListener('push', event => {
   event.waitUntil(self.registration.showNotification('Snellezer', {
     body: 'Zin om even te lezen? Je dagles staat klaar.', tag:'snellezer-dag', icon:'/icons/icon-192.png'
@@ -98,7 +98,7 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).then(response => { if (response.ok && new URL(request.url).pathname === '/') {
+    event.respondWith(fetch(request).then(response => { if (response.ok && new URL(request.url).pathname === '/' && !new URL(request.url).search) {
       const copy = response.clone(); caches.open(CACHE).then(cache => cache.put('/', copy));
     } return response; }).catch(() => caches.match(request).then(hit => hit || caches.match('/'))));
     return;

@@ -1,4 +1,4 @@
-const CACHE = 'snellezer-1.0.0-guest-1';
+const CACHE = 'snellezer-1.0.0-reader-2';
 self.addEventListener('push', event => {
   event.waitUntil(self.registration.showNotification('Snellezer', {
     body: 'Zin om even te lezen? Je dagles staat klaar.', tag:'snellezer-dag', icon:'/icons/icon-192.png'
@@ -28,7 +28,7 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).then(response => { if (response.ok && new URL(request.url).pathname === '/') {
+    event.respondWith(fetch(request).then(response => { if (response.ok && new URL(request.url).pathname === '/' && !new URL(request.url).search) {
       const copy = response.clone(); caches.open(CACHE).then(cache => cache.put('/', copy));
     } return response; }).catch(() => caches.match(request).then(hit => hit || caches.match('/'))));
     return;
