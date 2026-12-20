@@ -1,12 +1,12 @@
 import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
-import {AppState,KeyboardAvoidingView,Modal,Platform,Pressable,ScrollView,TextInput,View,useWindowDimensions} from 'react-native';
+import {Linking,AppState,KeyboardAvoidingView,Modal,Platform,Pressable,ScrollView,TextInput,View,useWindowDimensions} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {Button,Icon,IconButton,T} from '../components/UI';
 import {useApp} from '../state/AppProvider';
 import {colors,fonts,isDark,ui} from '../design';
 import {LoginArt,MethodIcon} from './LoginArt';
 import {labels,snapshot,type Method,type Snapshot} from './policy';
-import {accountsEnabled,listMethods,loginClient,takeCallback,type Identity} from './client';
+import {accountsEnabled,teamTest,listMethods,loginClient,takeCallback,type Identity} from './client';
 
 type Backup=Snapshot&{revision:string};
 type Panel='methods'|'email'|'code'|'account'|'save'|'restore'|'delete';
@@ -145,6 +145,7 @@ export function AccountProvider({children}:{children:React.ReactNode}){
        {choosing&&<>
         <T variant="title" style={heading} accessibilityRole="header">Lees verder waar je was</T>
         <T color={ui.muted} style={[center,{marginBottom:8}]}>Bewaar je afgeronde lessen en leesinstellingen of haal ze terug op dit apparaat.</T>
+        {teamTest&&choices?.includes('email')&&<T variant="caption" style={center}>Interne test · Alleen een e-mailadres van het Snellezer-team in Supabase kan een code ontvangen.</T>}
         {choices?.map(method=>{
          const apple=method==='apple', ink=apple?(dark?'#090B0A':'#FFFFFF'):colors.ink;
          const title='Log in met '+labels[method];
@@ -155,12 +156,12 @@ export function AccountProvider({children}:{children:React.ReactNode}){
           <T variant="label" color={ink} style={{flex:1,fontSize:16,textAlign:'center',marginRight:21}}>{title}</T>
          </Pressable>;
         })}
-        {choices?.length===0&&<T style={center}>Inloggen is op dit moment niet beschikbaar.</T>}
+        {choices?.length===0&&<T style={center}>We bereiden inloggen via Google, Apple, Facebook en X voor. Tot die tijd kun je als gast verder lezen.</T>}
         {!choices&&!busy&&button('Opnieuw proberen',open,true)}
        </>}
        {panel==='email'&&<>
         <T variant="title" style={heading}>Inloggen met e-mail</T>
-        <T style={center}>Je krijgt een eenmalige code. Bij je eerste aanmelding maak je een account aan.</T>
+        <T style={center}>{teamTest?'Gebruik je Supabase-teamadres. Je code is 10 minuten geldig.':'Je krijgt een eenmalige code. Bij je eerste aanmelding maak je een account aan.'}</T>
         <TextInput autoCapitalize="none" autoCorrect={false} autoComplete="email" editable={!busy} accessibilityLabel="E-mailadres" keyboardType="email-address" placeholder="jij@voorbeeld.nl" placeholderTextColor={ui.muted} value={email} onChangeText={setEmail} maxLength={254} style={input}/>
         {button('Stuur code',send)}
        </>}
@@ -200,8 +201,11 @@ export function AccountProvider({children}:{children:React.ReactNode}){
        </>}
        {panel==='delete'&&<>
         <T variant="title" style={heading}>Account verwijderen?</T>
-        <T>Je account en de online kopie verdwijnen definitief. Je boeken, teksten en voortgang op dit toestel blijven staan.</T>
-        {button('Definitief verwijderen',()=>void task(()=>getClient().remove(),unlink=>{discard();message(unlink?'Je account is verwijderd. Trek ook de Apple-koppeling in via Instellingen → je naam → Log in met Apple → Snellezer → Verwijder.':'Je account is verwijderd.');},'Log opnieuw in en probeer het direct nog eens. Lukt het niet? Mail info@elev8solutions.nl zonder codes of wachtwoorden.'))}
+        <T>Bij verwijdering verdwijnen je account en de online kopie definitief. Je boeken, teksten en voortgang op dit toestel blijven staan.</T>
+        {process.env.EXPO_PUBLIC_SELF_DELETE!=='enabled'?<>
+          <T>Vraag verwijdering aan via info@elev8solutions.nl. Gebruik je accountadres. Deel geen wachtwoord of inlogcode. Je aanvraag wordt eerst gecontroleerd.</T>
+          {button('Maak een e-mail',()=>void Linking.openURL('mailto:info@elev8solutions.nl?subject=Verwijderverzoek%20Snellezer').catch(()=>message('Open je mailapp en gebruik het adres hierboven.')))}
+        </>:button('Definitief verwijderen',()=>void task(()=>getClient().remove(),unlink=>{discard();message(unlink?'Je account is verwijderd. Trek ook de Apple-koppeling in via Instellingen → je naam → Log in met Apple → Snellezer → Verwijder.':'Je account is verwijderd.');},'Log opnieuw in en probeer het direct nog eens. Lukt het niet? Mail info@elev8solutions.nl zonder codes of wachtwoorden.'))}
        </>}
        {busy&&<T accessibilityLiveRegion="polite" style={center}>Even geduld…</T>}
        {!!note&&<T accessibilityRole="alert" style={center}>{note}</T>}

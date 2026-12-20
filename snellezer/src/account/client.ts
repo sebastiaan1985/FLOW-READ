@@ -5,11 +5,15 @@ import * as Browser from 'expo-web-browser';
 import {createClient} from '@supabase/supabase-js';
 import {available,codeFromCallback,parseSnapshot,type Method,type Social,type Snapshot} from './policy';
 
-const config:string=process.env.EXPO_PUBLIC_LOGIN_METHODS??'';
+const release:string=process.env.EXPO_PUBLIC_LOGIN_METHODS??'';
 const base='https://hmxrwvxfmhsfgfubcpwb.supabase.co';
 const apikey='sb_publishable_Y9vjJKGjZhTa6EYWAHX3YA_jllf9Q9E';
 const web=Platform.OS==='web';
 const redirect=web?'https://snel-lees-app.vercel.app/':'nl.slimwerken.snellezer://auth/callback';
+// This flag controls presentation only. Supabase enforces mail delivery and identity.
+export const teamTest=web&&typeof window!=='undefined'&&location.origin+'/'===redirect&&
+ release.split(',').includes('team-email')&&new URLSearchParams(location.search).get('inlogtest')==='1';
+const config=teamTest?release+',email':release;
 const pendingKey='snellezer.login.pending';
 export const accountsEnabled=!!config.trim();
 const headers={apikey,'Content-Type':'application/json'};

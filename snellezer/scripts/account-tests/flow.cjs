@@ -47,7 +47,7 @@ const site='https://snel-lees-app.vercel.app', auth='https://hmxrwvxfmhsfgfubcpw
   return reply({},404)
  });
  try{
- await p.goto(site);
+ await p.goto(site+'/?inlogtest=1');
  await p.getByText('Eerst even rondkijken',{exact:true}).click();
  await b('Mijn leesplek').click();await b('Inloggen').waitFor();
  assert.equal(calls.length,0);
@@ -74,9 +74,11 @@ const site='https://snel-lees-app.vercel.app', auth='https://hmxrwvxfmhsfgfubcpw
  await b('Log in met e-mail').click();await p.getByLabel('E-mailadres').fill('reader@example.invalid');await b('Stuur code').click();
  await p.getByLabel('Eenmalige code').fill('12345678');await b('Bevestig code').click();
  await b('Account verwijderen').click();assert(!calls.includes('/functions/v1/snellezer-account-verwijderen'));
- await b('Definitief verwijderen').click();await p.getByText(/Je account is verwijderd/).waitFor();
- await b('Doorgaan als gast').click();
- console.log('explicit confirmation + deletion response OK');
+ await b('Maak een e-mail').waitFor();
+ assert.equal(await b('Definitief verwijderen').count(),0);
+ await p.getByRole('dialog').getByRole('button',{name:'Terug',exact:true}).click();await b('Uitloggen').click();
+ assert(!calls.includes('/functions/v1/snellezer-account-verwijderen'));
+ console.log('manual request only, no deletion call OK');
  offline=true;await b('Inloggen').click();await p.getByText(/nu niet bereikbaar/).waitFor();await b('Doorgaan als gast').click();
  offline=false;await b('Inloggen').click();await b('Log in met Google').click();
  await p.getByText(/Inloggen is niet afgerond/).waitFor();

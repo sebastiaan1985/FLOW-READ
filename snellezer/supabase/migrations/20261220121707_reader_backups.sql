@@ -3,7 +3,7 @@ create schema snellezer_private;
 revoke all on schema snellezer_private from public, anon, authenticated;
 grant usage on schema snellezer_private to authenticated;
 
--- Existing sign-ins in this project predate the reader account feature.
+-- Require a new OTP or OAuth session, including for existing Snellezer readers.
 create table snellezer_private.reader_start (activated timestamptz not null default now());
 insert into snellezer_private.reader_start default values;
 revoke all on snellezer_private.reader_start from public, anon, authenticated;
@@ -14,7 +14,9 @@ returns boolean language sql stable security definer set search_path = '' as $$
   select 1 from auth.sessions s join auth.users u on u.id=s.user_id
   where s.user_id=auth.uid() and s.id=(auth.jwt()->>'session_id')::uuid
    and not coalesce(u.is_anonymous,false) and u.deleted_at is null
-   and u.created_at >= (select activated from snellezer_private.reader_start)
+   and s.created_at >= (select activated from snellezer_private.reader_start)
+   and (auth.jwt()->'amr' @> '[{"method":"otp"}]'::jsonb
+     or auth.jwt()->'amr' @> '[{"method":"oauth"}]'::jsonb)
    and (u.banned_until is null or u.banned_until<now())
    and (s.not_after is null or s.not_after>now())
    and s.created_at > now()-make_interval(mins=>least(max_minutes,30))

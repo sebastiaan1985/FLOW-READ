@@ -5,11 +5,13 @@ De gastversie opent zonder netwerkverzoek naar Auth. Het openen van de webapp, e
 ## Status bij oplevering
 
 - De code is voorbereid voor Apple, Google, Facebook, X (OAuth 2.0) en e-mailcodes. De vrijgavelijst is standaard leeg. Er is geen testlogin ingebouwd.
-- Het bestaande Supabase-project heeft al accounts. De migratie sluit identiteiten van vóór de migratie uit van lezen, bewaren en verwijderen. Verifieer vóór uitrol of alle nieuwe Auth-gebruikers op dit project uitsluitend voor Snellezer zijn. Als andere producten dezelfde Auth gebruiken is een eigen project nodig. Verwijder of migreer bestaande accounts niet automatisch.
-- De databaseproef op het project is teruggedraaid. De serverfunctie is lokaal gecontroleerd. De productieomgeving is niet aangepast.
+- Het bestaande Supabase-project heeft al accounts. De eigenaar heeft bevestigd dat dit project alleen voor Snellezer is. Ook bestaande gebruikers moeten na activering een nieuwe OTP- of OAuth-sessie openen. Als andere producten dezelfde Auth gebruiken is een eigen project nodig. Verwijder of migreer bestaande accounts niet automatisch.
+- De migratie is toegepast. De Nederlandse mails, acht cijfers, 600 seconden en de twee terugkeeradressen zijn ingesteld. De serverfunctie voor verwijdering is alleen lokaal gecontroleerd. EXPO_PUBLIC_SELF_DELETE blijft uit. Verwijderverzoeken lopen via e-mail.
 - De openbare sleutel in de app is de publishable key. Een beheersleutel, Apple-sleutel of OAuth-geheim mag nooit in de app, EXPO_PUBLIC, een screenshot of een chat terechtkomen.
 
-## Volgorde voor activering
+De webtest gebruikt EXPO_PUBLIC_LOGIN_METHODS=apple,google,facebook,x,team-email. Alleen de URL /?inlogtest=1 toont de optie voor teammail op het productiedomein. Dit is een openbare schermkeuze. Supabase controleert zelfstandig de ontvanger, de inlogcode en toegangsrechten. Zet team-email uit bij overgang op eigen SMTP.
+
+## Controlelijst voor activering
 
 1. Controleer in [Supabase Auth](https://supabase.com/dashboard/project/hmxrwvxfmhsfgfubcpwb/auth/providers) welke gebruikers, aanmeldmethoden, automatische accountkoppelingen, mailinstellingen en omleidingen bij dit project horen. Test eerst op een apart testproject als het project gedeeld is. Pas de project-URL en publishable key in src/account/client.ts dan aan. Beperk ook de toegestane oorsprong van de verwijderfunctie.
 2. Voer de migratie in supabase/migrations uit op de bedoelde omgeving. Publiceer de Edge Function snellezer-account-verwijderen met servergeheimen in Supabase. Deze controleert de sessie bij Auth en in PostgreSQL, accepteert alleen de ingelogde identiteit en vereist een sessie van hoogstens vijf minuten. Controleer de gateway-instelling voor het gebruikte type JWT. Sla de eigen validatie nooit over. Voer de beveiligingsadviezen opnieuw uit en test met twee wegwerpaccounts.
@@ -24,7 +26,7 @@ De lezer geeft expliciet opdracht voor een kopie. Alleen de nummers van afgerond
 
 Tokens blijven in het geheugen. Voor de terugkeer via een externe aanbieder bewaart het web tijdelijk een PKCE-verificatiecode in de huidige browsertab. De callback moet bij dezelfde tab en de gestarte poging horen. De app ruimt de gegevens bij terugkeer op en weigert pogingen ouder dan tien minuten. De sessie stopt na maximaal dertig minuten of herladen. De database controleert los hiervan de actieve sessie en de eigenaar. Bij verbindingsverlies kan serverafmelding mislukken. Het toestel vergeet dan de sessie, maar beveiliging op de server blijft nodig.
 
-Verwijderen vereist expliciete bevestiging. De functie meldt alle sessies af en verwijdert vervolgens de Auth-identiteit. De kopie verdwijnt via de foreign key. Als de provider geen bruikbaar Apple-token levert, krijgt de lezer instructies om de koppeling zelf in te trekken. Controleer bij de echte Apple-koppeling of er een revocatietoken beschikbaar is en implementeer in dat geval ook de serveraanroep voor intrekking vóór vrijgave. Zie [Apple TN3194](https://developer.apple.com/documentation/technotes/tn3194-handling-account-deletions-and-revoking-tokens-for-sign-in-with-apple).
+Onderstaande functie is nog niet gepubliceerd. Verwijderen vereist expliciete bevestiging. De functie meldt alle sessies af en verwijdert vervolgens de Auth-identiteit. De kopie verdwijnt via de foreign key. Als de provider geen bruikbaar Apple-token levert, krijgt de lezer instructies om de koppeling zelf in te trekken. Controleer bij de echte Apple-koppeling of er een revocatietoken beschikbaar is en implementeer in dat geval ook de serveraanroep voor intrekking vóór vrijgave. Zie [Apple TN3194](https://developer.apple.com/documentation/technotes/tn3194-handling-account-deletions-and-revoking-tokens-for-sign-in-with-apple).
 
 ## Herhaalbare controles
 
@@ -34,7 +36,7 @@ Voer deze opdrachten uit in de map snellezer. De browserproef gebruikt Chrome me
 npm run check
 npm ci --prefix scripts/account-tests
 node scripts/account-tests/rls.mjs
-EXPO_PUBLIC_LOGIN_METHODS=apple,google,facebook,x,email npm run build:web
+EXPO_PUBLIC_LOGIN_METHODS=apple,google,facebook,x,team-email npm run build:web
 node scripts/account-tests/flow.cjs
 ```
 
