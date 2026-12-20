@@ -37,3 +37,13 @@ test('Ongeldige kopieën worden geweigerd. Herstelde lesdagen maken geen nepsess
  assert.equal(state.sessions.length,0);
  assert.equal(pathProgress(state.sessions,new Date(),state.restoredDays).day,4);
 });
+
+test('Beide mails gebruiken één code, zonder bevestigingslink of externe afbeeldingen', async()=>{
+ const {readFileSync}=await import('node:fs');
+ for(const name of ['confirm-sign-up','magic-link-or-otp']){
+  const html=readFileSync('supabase/templates/'+name+'.html','utf8');
+  assert.deepEqual(html.match(/{{[^}]*}}/g),['{{ .Token }}']);
+  assert.match(html,/10 minuten/);
+  assert.doesNotMatch(html,/<img|href=|<script/i);
+ }
+});

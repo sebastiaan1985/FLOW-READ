@@ -125,7 +125,7 @@ export function AccountProvider({children}:{children:React.ReactNode}){
   void task(()=>getClient().send(address),()=>{setPanel('code');setToken('');},'Code aanvragen is niet gelukt. Probeer het later opnieuw.');
  }
  function verify(){
-  if(!/^\d{6,10}$/.test(token)){message('Vul de cijfers uit je mail in.');return;}
+  if(!/^\d{8}$/.test(token)){message('Vul de acht cijfers uit je mail in.');return;}
   void task(()=>getClient().verify(email,token),result=>connected({...result,method:'email'}),'De code is ongeldig of verlopen. Probeer het opnieuw.');
  }
  const input={borderWidth:1,borderColor:colors.borderStrong,borderRadius:16,backgroundColor:colors.bg,color:colors.ink,fontFamily:fonts.body,fontSize:18,padding:15};
@@ -166,8 +166,8 @@ export function AccountProvider({children}:{children:React.ReactNode}){
        </>}
        {panel==='code'&&<>
         <T variant="title" style={heading}>Controleer je mail</T>
-        <T style={center}>Vul de eenmalige code voor {email} in.</T>
-        <TextInput editable={!busy} autoComplete="one-time-code" keyboardType="number-pad" accessibilityLabel="Eenmalige code" maxLength={10} value={token} onChangeText={v=>setToken(v.replace(/\D/g,''))} style={input}/>
+        <T style={center}>Vul de code van acht cijfers voor {email} in.</T>
+        <TextInput editable={!busy} autoComplete="one-time-code" keyboardType="number-pad" accessibilityLabel="Eenmalige code" maxLength={16} value={token} onChangeText={v=>setToken(v.replace(/\D/g,''))} style={input}/>
         {button('Bevestig code',verify)}
         {button('Nieuwe code aanvragen',send,true)}
        </>}

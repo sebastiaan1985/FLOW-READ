@@ -25,7 +25,7 @@ const site='https://snel-lees-app.vercel.app', auth='https://hmxrwvxfmhsfgfubcpw
   if(u.pathname.endsWith('/settings'))return reply({external:{apple:true,google:true,facebook:true,x:true,email:true},mailer_autoconfirm:false});
   if(u.pathname.endsWith('/otp'))return reply({});
   if(u.pathname.endsWith('/verify')){
-    if(q.postDataJSON().token!=='123456')return reply({error:'expired'},403);
+    if(q.postDataJSON().token!=='12345678')return reply({error:'expired'},403);
     return reply({access_token:'local-fixture',refresh_token:'no-live-token',expires_in:3600,token_type:'bearer',user});
   }
   if(u.pathname.endsWith('/user'))return reply(user);
@@ -57,8 +57,11 @@ const site='https://snel-lees-app.vercel.app', auth='https://hmxrwvxfmhsfgfubcpw
  await b('Inloggen').click();await b('Log in met e-mail').click();
  await p.getByLabel('E-mailadres').fill('reader@example.invalid');await b('Stuur code').click();
  await p.getByLabel('Eenmalige code').fill('999999');await b('Bevestig code').click();
+ await p.getByText(/Vul de acht cijfers/).waitFor();
+ assert.equal(calls.filter(s=>s.endsWith('/verify')).length,0);
+ await p.getByLabel('Eenmalige code').fill('99999999');await b('Bevestig code').click();
  await p.getByText(/De code is ongeldig/).waitFor();
- await p.getByLabel('Eenmalige code').fill('123456');await b('Bevestig code').click();
+ await p.getByLabel('Eenmalige code').fill('12345678');await b('Bevestig code').click();
  await b('Voortgang bewaren').click();assert.equal(saved,null);
  await b('Bewaar deze kopie').click();
  await b('Voortgang herstellen').click();
@@ -69,7 +72,7 @@ const site='https://snel-lees-app.vercel.app', auth='https://hmxrwvxfmhsfgfubcpw
  console.log('OTP rejected then accepted, manual save and restore, logout OK',calls);
  await p.reload();await b('Mijn leesplek').click();await b('Inloggen').click();
  await b('Log in met e-mail').click();await p.getByLabel('E-mailadres').fill('reader@example.invalid');await b('Stuur code').click();
- await p.getByLabel('Eenmalige code').fill('123456');await b('Bevestig code').click();
+ await p.getByLabel('Eenmalige code').fill('12345678');await b('Bevestig code').click();
  await b('Account verwijderen').click();assert(!calls.includes('/functions/v1/snellezer-account-verwijderen'));
  await b('Definitief verwijderen').click();await p.getByText(/Je account is verwijderd/).waitFor();
  await b('Doorgaan als gast').click();
