@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#143E35">
 <title>Privacy in de app · Snellezer</title>
-<meta name="description" content="Privacy in Snellezer. Lees hoe de gastversie werkt en hoe je gegevens verwijdert.">
+<meta name="description" content="Privacy in Snellezer. Lees hoe gastgebruik en optionele accounts werken en hoe je gegevens verwijdert.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -16,7 +16,7 @@
 <meta property="og:locale" content="nl_NL">
 <meta property="og:url" content="https://snellezer.com/app-privacy">
 <meta property="og:title" content="Privacy in de app · Snellezer">
-<meta property="og:description" content="Privacy in Snellezer. Lees hoe de gastversie werkt en hoe je gegevens verwijdert.">
+<meta property="og:description" content="Privacy in Snellezer. Lees hoe gastgebruik en optionele accounts werken en hoe je gegevens verwijdert.">
 <meta property="og:image" content="https://snellezer.com/og-image.jpg">
 <meta property="og:image:secure_url" content="https://snellezer.com/og-image.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -25,7 +25,7 @@
 <meta property="og:image:alt" content="Snellezer: lees sneller, begrijp meer. Een telefoon met de app op het scherm.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Privacy in de app · Snellezer">
-<meta name="twitter:description" content="Privacy in Snellezer. Lees hoe de gastversie werkt en hoe je gegevens verwijdert.">
+<meta name="twitter:description" content="Privacy in Snellezer. Lees hoe gastgebruik en optionele accounts werken en hoe je gegevens verwijdert.">
 <meta name="twitter:image" content="https://snellezer.com/og-image.jpg">
 <link rel="stylesheet" href="/fonts/site.css">
 <style>
@@ -82,16 +82,22 @@ footer{margin-top:56px;color:var(--muted);font-size:14px}
 
   <main>
     <h1>Privacy in de app</h1>
-    <p class="lead">Je leest zonder account. Je boeken en voortgang worden lokaal bewaard. Hier lees je wat er gebeurt als je zelf een link opent, iets deelt of contact opneemt.</p>
-    <p class="meta">Laatst bijgewerkt: 18 december 2026</p>
+    <p class="lead">Je kunt altijd als gast lezen. Boeken en eigen teksten blijven op je apparaat. Hier lees je wat er gebeurt als je een account gebruikt, je voortgang bewaart of contact opneemt.</p>
+    <p class="meta">Laatst bijgewerkt: 20 december 2026</p>
 
     <h2>Wie maakt Snellezer?</h2>
-    <p>Elev8 Solutions in Almelo is verantwoordelijk voor Snellezer. Je bereikt ons via <a href="mailto:info@elev8solutions.nl">info@elev8solutions.nl</a>. Deze verklaring geldt voor de versie zonder account.</p>
+    <p>Elev8 Solutions in Almelo is verantwoordelijk voor Snellezer. Je bereikt ons via <a href="mailto:info@elev8solutions.nl">info@elev8solutions.nl</a>. Je kunt Snellezer altijd als gast gebruiken.</p>
 
     <h2>Je leesplek</h2>
-    <p>Je gebruikt Snellezer als gast. Je voorkeuren, eventuele voornaam en profielfoto, leeftijdsgroep, leesdoel, herinnering, resultaten, antwoordenreeksen, voortgang en bladwijzers staan in de app op je apparaat of in je browser. Zo kun je verder lezen, je resultaten terugzien en oefeningen op jouw tempo doen.</p>
-    <p>De app verwerkt eigen teksten, vragen, boeken, omslagen en pdf’s op je apparaat. Snellezer heeft geen online leesprofiel en wij ontvangen deze inhoud niet. Er zijn geen advertenties, advertentietrackers of analysetools in de mobiele app. Andere gebruikers van hetzelfde apparaat kunnen je leesplek zien.</p>
-    <p>Je apparaat of browser kan zelf een reservekopie maken. Controleer de instellingen van je apparaat. Snellezer biedt geen herstelservice en synchroniseert je voortgang niet tussen apparaten.</p>
+    <p>Als gast oefen je zonder account. Je voorkeuren, eventuele voornaam en profielfoto, leeftijdsgroep, leesdoel, herinnering, resultaten, antwoordenreeksen, voortgang en bladwijzers staan in de app op je apparaat of in je browser. Zo kun je verder lezen, je resultaten terugzien en oefeningen op jouw tempo doen.</p>
+    <p>De app verwerkt eigen teksten, vragen, boeken, omslagen en pdf’s op je apparaat. De app stuurt deze inhoud niet mee met een online kopie. Er zijn geen advertenties, advertentietrackers of analysetools in de mobiele app. Andere gebruikers van hetzelfde apparaat kunnen je leesplek zien.</p>
+    <p>Je apparaat of browser kan zelf een reservekopie maken. Controleer de instellingen van je apparaat. Als gast kun je je voortgang niet via Snellezer herstellen.</p>
+
+    <h2>Als je kiest voor een account</h2>
+    <p>Alleen in versies waarin Inloggen beschikbaar is, kun je een account aanmaken. Bij het openen van Inloggen controleert de app bij Supabase welke methoden werken. Je apparaat maakt dan verbinding met Supabase. Deze dienst verwerkt onder meer je IP-adres, aanmeldgegevens, sessiegegevens en technische loggegevens.</p>
+    <p>Kies je voor Google, Apple, Facebook of X zodra die optie beschikbaar is, dan verwerkt die aanbieder ook je aanmelding. Afhankelijk van de aanbieder ontvangt Supabase een gebruikersnummer, e-mailadres en soms naam of profielafbeelding. Bij inloggen via e-mail verwerkt ook de maildienst je adres en een eenmalige code. Deel die code met niemand.</p>
+    <p>Om de door jou gevraagde accountdienst te leveren bewaren we een online kopie bij Supabase als je daar zelf voor kiest. Deze bevat de nummers van afgeronde lesdagen en je leesinstellingen. Boeken, titels, eigen teksten, bladwijzers, antwoorden, testresultaten en je lokale profielfoto gaan niet mee. De kopie staat los van de wachtlijst en webmeldingen.</p>
+    <p>Je online kopie blijft bewaard totdat je die vervangt of je account laat verwijderen. Vraag verwijdering aan via Mijn account of mail ons vanaf je accountadres. Stuur nooit een code of wachtwoord mee. Uitloggen verwijdert de lokale leesplek niet. Zet een kopie daarom alleen terug op een eigen apparaat. Voor vragen over verwijderen kun je ons mailen.</p>
 
     <h2>Wat kun je zelf kiezen?</h2>
     <p>Als je een profielfoto kiest, bewaart de app een verkleinde versie. Met Verwijder foto verwijder je die versie. Je originele foto blijft in je fotobibliotheek. De iPhone- en Android-app plannen herinneringen op het apparaat zelf. Bij ontspanningsoefeningen kan de spraakfunctie van je apparaat vaste aanwijzingen voorlezen.</p>
