@@ -8,7 +8,8 @@ const site='https://snel-lees-app.vercel.app', auth='https://hmxrwvxfmhsfgfubcpw
  const b=name=>p.getByRole('button',{name,exact:true});
  const errors=[],calls=[];
  const user={id:'00000000-0000-4000-8000-000000000001',email:'reader@example.invalid',aud:'authenticated',role:'authenticated',app_metadata:{provider:'email'},user_metadata:{}};
- let saved=null,offline=false;
+ let saved=null,offline=false,acceptSocial=false,provider='',challenge='';
+ const fixtureJWT=[{alg:'HS256',typ:'JWT'},{sub:user.id,exp:Math.floor(Date.now()/1000)+3600},'local-only'].map(s=>Buffer.from(JSON.stringify(s)).toString('base64url')).join('.');
  p.on('pageerror',err=>errors.push(err.message));
  await ctx.route('**/*',async r=>{
   const u=new URL(r.request().url()),q=r.request();
@@ -38,11 +39,23 @@ const site='https://snel-lees-app.vercel.app', auth='https://hmxrwvxfmhsfgfubcpw
    if(q.method()==='GET')return reply(saved?[saved]:[]);
    saved=q.postDataJSON();return reply({revision:saved.revision});
   }
+  if(u.pathname.endsWith('/token')){
+    assert.equal(u.searchParams.get('grant_type'),'pkce');
+    const {auth_code,code_verifier}=q.postDataJSON();
+    assert.equal(auth_code,'fixture-'+provider);
+    assert.equal(require('node:crypto').createHash('sha256').update(code_verifier).digest('base64url'),challenge);
+    return reply({access_token:fixtureJWT,refresh_token:'no-live-token',expires_in:3600,token_type:'bearer',user});
+  }
   if(u.pathname.endsWith('/authorize')){
+    provider=u.searchParams.get('provider');
+    assert(['facebook','google'].includes(provider));
+    challenge=u.searchParams.get('code_challenge');
+    assert.equal(u.searchParams.has('code_verifier'),false);
     assert.equal(u.searchParams.get('code_challenge_method'),'s256');
     assert.equal(u.searchParams.get('code_challenge').length,43);
     assert.equal(u.searchParams.get('redirect_to'),site+'/');
-    return r.fulfill({contentType:'text/html',body:'<script>location.replace("https://snel-lees-app.vercel.app/?error=access_denied")</script>'});
+    const result=acceptSocial?'code=fixture-'+provider:'error=access_denied';
+    return r.fulfill({contentType:'text/html',body:'<script>location.replace("https://snel-lees-app.vercel.app/?'+result+'")</script>'});
   }
   return reply({},404)
  });
@@ -51,7 +64,9 @@ const site='https://snel-lees-app.vercel.app', auth='https://hmxrwvxfmhsfgfubcpw
  await p.getByText('Eerst even rondkijken',{exact:true}).click();
  await b('Mijn leesplek').click();await b('Inloggen').waitFor();
  assert.equal(calls.length,0);
- await b('Inloggen').click();await b('Log in met Apple').waitFor();
+ await b('Inloggen').click();await b('Log in met Google').waitFor();await b('Log in met Facebook').waitFor();
+ assert.equal(await b('Log in met Apple').count(),0);
+ assert.equal(await b('Log in met X').count(),0);
  await b('Doorgaan als gast').click();
  console.log('guest OK',calls);
  await b('Inloggen').click();await b('Log in met e-mail').click();
@@ -84,6 +99,21 @@ const site='https://snel-lees-app.vercel.app', auth='https://hmxrwvxfmhsfgfubcpw
  await p.getByText(/Inloggen is niet afgerond/).waitFor();
  assert.equal(p.url(),site+'/');assert.deepEqual(errors,[]);
  console.log('offline guest + Google PKCE cancellation OK');
+ acceptSocial=true;
+ for(const name of ['Facebook','Google']){
+  await b('Log in met '+name).waitFor();
+  if(name==='Facebook'&&process.env.PREVIEW_FILE)await p.screenshot({path:process.env.PREVIEW_FILE});
+  await b('Log in met '+name).click();
+  await p.getByText('Ingelogd via '+name,{exact:false}).waitFor();
+  assert.equal(provider,name.toLowerCase());
+  assert.equal(p.url(),site+'/');
+  await b('Uitloggen').click();
+  const storage=await p.evaluate(()=>JSON.stringify([localStorage,sessionStorage]));
+  assert(!storage.includes(fixtureJWT)&&!/snellezer.login.pending|no-live-token/.test(storage));
+  console.log(name+' PKCE return + logout OK');
+  await b('Mijn leesplek').click();await b('Inloggen').click();
+ }
+ assert.deepEqual(errors,[]);
  }catch(e){console.error(e.message,errors,calls,(await p.locator('body').innerText()).slice(-470));process.exitCode=1}
  finally{await browser.close()}
 })()

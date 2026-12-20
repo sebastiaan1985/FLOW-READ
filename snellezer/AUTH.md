@@ -9,7 +9,7 @@ De gastversie opent zonder netwerkverzoek naar Auth. Het openen van de webapp, e
 - De migratie is toegepast. De Nederlandse mails, acht cijfers, 600 seconden en de twee terugkeeradressen zijn ingesteld. De serverfunctie voor verwijdering is alleen lokaal gecontroleerd. EXPO_PUBLIC_SELF_DELETE blijft uit. Verwijderverzoeken lopen via e-mail.
 - De openbare sleutel in de app is de publishable key. Een beheersleutel, Apple-sleutel of OAuth-geheim mag nooit in de app, EXPO_PUBLIC, een screenshot of een chat terechtkomen.
 
-De webtest gebruikt EXPO_PUBLIC_LOGIN_METHODS=apple,google,facebook,x,team-email. Alleen de URL /?inlogtest=1 toont de optie voor teammail op het productiedomein. Dit is een openbare schermkeuze. Supabase controleert zelfstandig de ontvanger, de inlogcode en toegangsrechten. Zet team-email uit bij overgang op eigen SMTP.
+De webtest gebruikt EXPO_PUBLIC_LOGIN_METHODS=google,facebook,team-email. Alleen de URL /?inlogtest=1 toont de optie voor teammail op het productiedomein. Dit is een openbare schermkeuze. Supabase controleert zelfstandig de ontvanger, de inlogcode en toegangsrechten. Zet team-email uit bij overgang op eigen SMTP.
 
 ## Controlelijst voor activering
 
@@ -36,7 +36,7 @@ Voer deze opdrachten uit in de map snellezer. De browserproef gebruikt Chrome me
 npm run check
 npm ci --prefix scripts/account-tests
 node scripts/account-tests/rls.mjs
-EXPO_PUBLIC_LOGIN_METHODS=apple,google,facebook,x,team-email npm run build:web
+EXPO_PUBLIC_LOGIN_METHODS=google,facebook,team-email npm run build:web -- --clear
 node scripts/account-tests/flow.cjs
 ```
 
