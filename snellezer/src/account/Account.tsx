@@ -100,6 +100,7 @@ export function AccountProvider({children}:{children:React.ReactNode}){
   void task(async()=>{
    const options=await listMethods();
    if(!resumed.current)throw Error('cancel');
+   setChoices(options);
    if(!options.includes(callback.pending.provider))throw Error('disabled');
    return {...await getClient().finish(callback.url,callback.pending),method:callback.pending.provider};
   },connected,'Inloggen is niet afgerond. Probeer het opnieuw.');
@@ -156,7 +157,7 @@ export function AccountProvider({children}:{children:React.ReactNode}){
           <T variant="label" color={ink} style={{flex:1,fontSize:16,textAlign:'center',marginRight:21}}>{title}</T>
          </Pressable>;
         })}
-        {choices?.length===0&&<T style={center}>We bereiden inloggen via Google, Apple, Facebook en X voor. Tot die tijd kun je als gast verder lezen.</T>}
+        {choices?.length===0&&<T style={center}>We bereiden inloggen via Google en Facebook voor. Tot die tijd kun je als gast verder lezen.</T>}
         {!choices&&!busy&&button('Opnieuw proberen',open,true)}
        </>}
        {panel==='email'&&<>
