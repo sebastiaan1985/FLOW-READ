@@ -44,7 +44,7 @@ export function DayComplete({day, lesson, lessonDone, sessions, streak, onClose}
   const measured = today.filter(s => MEASURED_EXERCISES.includes(s.exerciseId) && s.wpm > 0 && s.comprehension !== null).map(s => effectiveWpm(s.wpm, s.comprehension!));
   const best = measured.length ? Math.max(...measured) : null;
   const next = lesson && day < 28 ? lessonForDay(day + 1) : null;
-  const days = pathProgress(sessions).completed;
+  const days = pathProgress(sessions,new Date(),state.restoredDays).completed;
   const practice = state.profile.goal==='study'?'Vat na je volgende studietekst de kern samen zonder terug te kijken.':state.profile.goal==='work'?'Lees morgen een werkmail en benoem daarna in één zin wat er van je wordt gevraagd.':'Sluit na een hoofdstuk je boek en vertel jezelf wat er veranderde.';
   return <Screen style={{maxWidth:620,gap:18,paddingTop:14}} footer={<Button title="Terug naar vandaag" icon="arrow" onPress={onClose}/>}>
     <View style={{backgroundColor:week?'#07352F':ui.forest,borderRadius:30,overflow:'hidden'}}>

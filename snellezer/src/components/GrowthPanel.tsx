@@ -10,7 +10,7 @@ import {levelFor,streakTier,records,goalFor,STRETCH_GOAL,eyeWeek} from '../state
 export function GrowthPanel(){
   const {state,stats,updatePrefs}=useApp();const wide=useWindowDimensions().width>=760;
   const level=levelFor(stats.totalXP),tier=streakTier(stats.streak),rec=records(state.sessions);
-  const lessons=pathProgress(state.sessions).completed.length;
+  const lessons=pathProgress(state.sessions,new Date(),state.restoredDays).completed.length;
   const goal=goalFor(state);const [editGoal,setEditGoal]=useState(false);
   const now=stats.effectiveNow||0,start=stats.baselineEffective||0;
   const toGoal=goal>start?Math.max(0,Math.min(1,(now-start)/(goal-start))):now>=goal?1:0;

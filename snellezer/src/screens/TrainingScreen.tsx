@@ -130,7 +130,7 @@ export function TrainingScreen({request,onClose,onProfile,onDaily}:{request:Trai
  if(exercise.mode==='peripheral')updatePrefs({spread});
  if(request.book){const reached=reachedParagraph(request.book,read,complete);if(reached.para>request.book.from)setBookPosition(request.book.id,reached.para,request.book.startWords+reached.words);}
  const ch=challengeOfDay();const challengeNow=!challengeDone(state.sessions,ch)&&meetsChallenge(ch,{...r,tempoFrom:decision.from});
- const lessonNow=ok&&!!lesson&&!pathProgress(state.sessions).completed.includes(daily.day);
+ const lessonNow=ok&&!!lesson&&!pathProgress(state.sessions,new Date(),state.restoredDays).completed.includes(daily.day);
  const extra=bonusXp({lessonPassed:lessonNow,record:isRec,challenge:challengeNow,firstToday:complete&&!state.sessions.some(x=>dateKey(x.date)===dateKey())});
  const stored:SessionResult={...r,xp:r.xp+extra.xp,tempoFrom:decision.from,tempoTo:decision.to};
  const before=levelFor(app.stats.totalXP),after=levelFor(app.stats.totalXP+stored.xp);
@@ -159,7 +159,7 @@ export function TrainingScreen({request,onClose,onProfile,onDaily}:{request:Trai
  function starScore(){const st=stars.current;return Math.round(st.hits/Math.max(1,st.shown+st.wrong)*100);}
  function quit(){if(phase==='reading'||phase==='recite'||phase==='quiz'){setPaused(true);setConfirmExit(true);}else onClose();}
  const sessionLabel=request.daily?`${dayLesson?`DAG ${daily.day} · `:'DAGTRAINING · '}${Math.min(dailyStep+1,steps)} VAN ${steps}`:request.baseline?'JOUW VERTREKPUNT':'EEN MOMENT VOOR JEZELF';
- if(request.daily&&dailyStep>=steps)return <DayComplete day={daily.day} lesson={dayLesson} lessonDone={!!dayLesson&&pathProgress(state.sessions).completed.includes(daily.day)} sessions={state.sessions} streak={app.stats.streak} onClose={onClose}/>;
+ if(request.daily&&dailyStep>=steps)return <DayComplete day={daily.day} lesson={dayLesson} lessonDone={!!dayLesson&&pathProgress(state.sessions,new Date(),state.restoredDays).completed.includes(daily.day)} sessions={state.sessions} streak={app.stats.streak} onClose={onClose}/>;
  if(phase==='intro'&&dayLesson&&!practiceDone&&dailyStep===practiceStep(dayLesson.exerciseId)){
    const measurement=dailyStep===1?state.sessions.find(s=>s.dailyId===dayKey&&s.exerciseId===dayLesson.exerciseId):undefined;
    return <LessonPractice day={dayLesson.day} measurement={measurement} onClose={onClose} onContinue={()=>setPracticeDone(true)}/>;

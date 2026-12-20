@@ -1,14 +1,20 @@
 /** De gastversie gebruikt dezelfde verklaring in de app, de webapp en op de site. */
-export const PRIVACY_UPDATED = '18 december 2026';
+export const PRIVACY_UPDATED = '20 december 2026';
 export const PRIVACY_CONTACT = 'info@elev8solutions.nl';
 export const PRIVACY_SECTIONS: {title: string; body: string[]}[] = [
   {title:'Wie maakt Snellezer?',body:[
-    'Elev8 Solutions in Almelo is verantwoordelijk voor Snellezer. Je bereikt ons via '+PRIVACY_CONTACT+'. Deze verklaring geldt voor de versie zonder account.',
+    'Elev8 Solutions in Almelo is verantwoordelijk voor Snellezer. Je bereikt ons via '+PRIVACY_CONTACT+'. Je kunt Snellezer altijd als gast gebruiken.',
   ]},
   {title:'Je leesplek',body:[
-    'Je gebruikt Snellezer als gast. Je voorkeuren, eventuele voornaam en profielfoto, leeftijdsgroep, leesdoel, herinnering, resultaten, antwoordenreeksen, voortgang en bladwijzers staan in de app op je apparaat of in je browser. Zo kun je verder lezen, je resultaten terugzien en oefeningen op jouw tempo doen.',
-    'De app verwerkt eigen teksten, vragen, boeken, omslagen en pdf’s op je apparaat. Snellezer heeft geen online leesprofiel en wij ontvangen deze inhoud niet. Er zijn geen advertenties, advertentietrackers of analysetools in de mobiele app. Andere gebruikers van hetzelfde apparaat kunnen je leesplek zien.',
-    'Je apparaat of browser kan zelf een reservekopie maken. Controleer de instellingen van je apparaat. Snellezer biedt geen herstelservice en synchroniseert je voortgang niet tussen apparaten.',
+    'Als gast oefen je zonder account. Je voorkeuren, eventuele voornaam en profielfoto, leeftijdsgroep, leesdoel, herinnering, resultaten, antwoordenreeksen, voortgang en bladwijzers staan in de app op je apparaat of in je browser. Zo kun je verder lezen, je resultaten terugzien en oefeningen op jouw tempo doen.',
+    'De app verwerkt eigen teksten, vragen, boeken, omslagen en pdf’s op je apparaat. De app stuurt deze inhoud niet mee met een online kopie. Er zijn geen advertenties, advertentietrackers of analysetools in de mobiele app. Andere gebruikers van hetzelfde apparaat kunnen je leesplek zien.',
+    'Je apparaat of browser kan zelf een reservekopie maken. Controleer de instellingen van je apparaat. Als gast kun je je voortgang niet via Snellezer herstellen.',
+  ]},
+  {title:'Als je kiest voor een account',body:[
+    'Alleen in versies waarin Inloggen beschikbaar is, kun je een account aanmaken. Bij het openen van Inloggen controleert de app bij Supabase welke methoden werken. Je apparaat maakt dan verbinding met Supabase. Deze dienst verwerkt onder meer je IP-adres, aanmeldgegevens, sessiegegevens en technische loggegevens.',
+    'Kies je een andere aanbieder, dan verwerkt die ook je aanmelding. Afhankelijk van de aanbieder ontvangt Supabase een gebruikersnummer, e-mailadres en soms naam of profielafbeelding. Bij inloggen via e-mail verwerkt ook de maildienst je adres en een eenmalige code. Deel die code met niemand.',
+    'Om de door jou gevraagde accountdienst te leveren bewaren we een online kopie bij Supabase als je daar zelf voor kiest. Deze bevat de nummers van afgeronde lesdagen en je leesinstellingen. Boeken, titels, eigen teksten, bladwijzers, antwoorden, testresultaten en je lokale profielfoto gaan niet mee. De kopie staat los van de wachtlijst en webmeldingen.',
+    'Je online kopie blijft bewaard totdat je die vervangt of je account verwijdert via Jouw leesplek en Mijn account. Uitloggen verwijdert de lokale leesplek niet. Zet een kopie daarom alleen terug op een eigen apparaat. Voor vragen over verwijderen kun je ons mailen.',
   ]},
   {title:'Wat kun je zelf kiezen?',body:[
     'Als je een profielfoto kiest, bewaart de app een verkleinde versie. Met Verwijder foto verwijder je die versie. Je originele foto blijft in je fotobibliotheek. De iPhone- en Android-app plannen herinneringen op het apparaat zelf. Bij ontspanningsoefeningen kan de spraakfunctie van je apparaat vaste aanwijzingen voorlezen.',

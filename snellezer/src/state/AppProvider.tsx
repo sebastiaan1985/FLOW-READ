@@ -1,3 +1,4 @@
+import type {Snapshot} from '../account/policy';
 import React,{createContext,useContext,useEffect,useMemo,useRef,useState,ReactNode} from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {testModeAllowed} from './testMode';
@@ -38,7 +39,10 @@ function useStore(){
  /** Zet de bladwijzer: na het lezen vooruit, of naar een gekozen hoofdstuk. */
  setBookPosition:(id:string,position:number,readWords:number)=>setState(s=>({...s,books:s.books.map(b=>b.id===id?{...b,position:Math.max(0,Math.min(b.paragraphs,position)),readWords:Math.max(0,Math.min(b.words,readWords)),lastReadAt:new Date().toISOString()}:b)})),
  deleteBook:(id:string)=>{setState(s=>({...s,books:s.books.filter(b=>b.id!==id)}));deleteBookContent(id);},
- resetProgress:()=>setState(s=>({...s,sessions:[],baseline:null,tempoStreak:0,targetWpm:s.kidsMode?130:200,answerStreak:{current:0,best:0},celebrated:[]})),
+ restoreSnapshot:(backup:Snapshot)=>setState(s=>({...s,
+  settings:backup.settings,restoredDays:[...new Set([...(s.restoredDays??[]),...backup.days])],
+ })),
+ resetProgress:()=>setState(s=>({...s,restoredDays:[],sessions:[],baseline:null,tempoStreak:0,targetWpm:s.kidsMode?130:200,answerStreak:{current:0,best:0},celebrated:[]})),
  /** Een oefenvoorkeur bewaren, zoals de flitstijd bij Perifeer zien. */
  updatePrefs:(partial:Partial<AppState['prefs']>)=>setState(s=>({...s,prefs:{...s.prefs,...partial}})),
  /** Een mijlpaal is gevierd; hij speelt daarna niet opnieuw. */
@@ -52,7 +56,7 @@ export function AppProvider({children}:{children:ReactNode}){return <Context.Pro
 export function useApp(){const c=useContext(Context);if(!c)throw new Error('AppProvider missing');return c;}
 /** Vandaag in de leerweg: de les, de drie oefeningen en of de les al gehaald is. Kinderen krijgen een eigen, speelse dagtraining. */
 export function dailyLesson(state:AppState,now=new Date(),dayOverride?:number):{lesson:Lesson|null;plan:Exercise[];day:number;doneToday:boolean;finished:boolean}{
- const progress=pathProgress(state.sessions,now);
+ const progress=pathProgress(state.sessions,now,state.restoredDays);
  // Testmodus: een gekozen lesdag openen, los van de kalender.
  if(dayOverride){const l=lessonForDay(dayOverride);return {lesson:l,plan:planForDate(l,state.sessions,`${dateKey(now)}#dag${l.day}`).map(getExercise),day:l.day,doneToday:false,finished:progress.finished};}
  if(state.kidsMode)return {lesson:null,plan:['sprint','wordflash','relax'].map(getExercise),day:progress.day,doneToday:progress.doneToday,finished:progress.finished};
@@ -63,7 +67,7 @@ export function dailyLesson(state:AppState,now=new Date(),dayOverride?:number):{
  return {lesson,plan:ids.map(getExercise),day:lesson.day,doneToday:progress.doneToday,finished:progress.finished};
 }
 export function buildDailyPlan(state:AppState){return dailyLesson(state).plan;}
-export function getBadges(state:AppState){const s=deriveStats(state);const path=pathProgress(state.sessions);return [
+export function getBadges(state:AppState){const s=deriveStats(state);const path=pathProgress(state.sessions,new Date(),state.restoredDays);return [
  {id:'first',title:'Eerste stap',description:'Rond je eerste oefening af',icon:'flag',unlocked:state.sessions.length>=1},
  {id:'three',title:'Op dreef',description:'Oefen op 3 verschillende dagen',icon:'flame',unlocked:s.completedDays>=3},
  {id:'understood',title:'Goed begrepen',description:'Behaal 100% op een begripstest',icon:'book',unlocked:state.sessions.some(x=>x.comprehension===100)},
