@@ -1,10 +1,10 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import type { ReadingSettings } from './types';
 import { colors, darkColors, lightColors, skills, spacing, radius, typography } from './theme';
 export { colors, spacing, radius };
 /** Kleuren uit het logo (assets/brand): de tegel, het woordmerk en de gele punt. */
 export const brand = { green: '#086961', ink: '#094B49', dot: '#FDC64B' };
-export const fonts = { heading: 'Outfit_600SemiBold', body: 'Figtree_400Regular', strong: 'Figtree_600SemiBold', comic: 'ComicNeue_400Regular', dyslexic: 'OpenDyslexic' };
+export const fonts = { heading: 'Outfit_600SemiBold', body: 'Figtree_400Regular', strong: 'Figtree_600SemiBold', comic: 'ComicNeue_400Regular', dyslexic: 'OpenDyslexic', serif: Platform.OS === 'web' ? 'Georgia, Times New Roman, serif' : Platform.OS === 'ios' ? 'Georgia' : 'serif' };
 const lightUi = { page: '#FCFCF9', forest: '#143E35', forestSoft: '#E7F0EB', cream: '#F7F2E8', subtle: '#FAFAF7', white: '#FFFFFF', line: '#E8ECE6', muted: '#5E6A64', dim: '#68736D', yellow: '#FFC861', track: '#DBE7DF', error: '#963E32',
  /** Tekst en lijnen op het diepgroene vlak van de les van vandaag; dat vlak blijft in beide thema's donker. */
  onForest: '#FFFFFF', onForestMuted: '#C7D9CE', onForestDim: '#B8D0C3', forestPill: '#2A574B', onForestPill: '#DCE9DE', welcomePill: '#ECEBDD', forestInk: '#143E35' };
@@ -48,3 +48,7 @@ export const readingIsDark = (x: ReadingSettings) => (x.enabled && x.background 
 export const readingInk = (x: ReadingSettings) => readingIsDark(x) ? '#EEF3F1' : '#0F1A20';
 /** Accent op het leesvlak. */
 export const readingAccent = (x: ReadingSettings) => readingIsDark(x) ? '#8FD9C8' : '#0B6E63';
+
+/** Eén lettertypekeuze voor gewone teksten én tempo-oefeningen. */
+export const readingFont = (x: ReadingSettings) => !x.enabled ? fonts.body : ({standard:fonts.body, serif:fonts.serif, dyslexic:fonts.dyslexic, comic:fonts.comic}[x.font] ?? fonts.body);
+export const readingEmphasis = (x: ReadingSettings) => readingFont(x) === fonts.body ? {fontFamily:fonts.strong} : {fontFamily:readingFont(x),fontWeight:'700' as const};

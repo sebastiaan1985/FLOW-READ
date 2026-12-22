@@ -47,3 +47,12 @@ test('Beide mails gebruiken één code, zonder bevestigingslink of externe afbee
   assert.doesNotMatch(html,/<img|href=|<script/i);
  }
 });
+
+test('Boekletter blijft bewaard bij opnieuw openen en in de accountback-up',()=>{
+ const settings={...initialState.settings,enabled:true,font:'serif' as const};
+ const state=hydrate(JSON.stringify({...initialState,settings}));
+ assert.equal(state.settings.font,'serif');
+ assert.deepEqual(parseSnapshot(snapshot(state)).settings,settings);
+ const old=hydrate(JSON.stringify({...initialState,settings:{...initialState.settings,font:'unknown'}}));
+ assert.equal(old.settings.font,'standard');
+});
