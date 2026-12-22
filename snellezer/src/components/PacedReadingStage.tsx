@@ -2,7 +2,7 @@ import React,{useMemo,useState} from 'react';
 import {View,Text,useWindowDimensions} from 'react-native';
 import {T} from './UI';
 import {ReadingText} from './ReadingText';
-import {colors,fonts,ui,themed,readingIsDark,readingInk,readingAccent} from '../design';
+import {colors,fonts,ui,themed,readingIsDark,readingInk,readingAccent,readingFont,readingEmphasis} from '../design';
 import type {ReadingSettings,ExerciseMode} from '../types';
 import {fixationWindow,recognitionIndex,phraseLength,flowPages} from './trainingModel';
 
@@ -17,6 +17,8 @@ export const PacedReadingStage=React.memo(function PacedReadingStage({mode,words
   const dark=readingIsDark(settings);
   const ink=readingInk(settings);
   const accent=readingAccent(settings);
+  const font=readingFont(settings);
+  const emphasis=readingEmphasis(settings);
   const size=settings.enabled?settings.fontSize+8:wide?42:30;
   const current=words.slice(cursor,cursor+chunk);
   // Een woordgroep lees je in één blik, dus hij past altijd op één regel: bij een lange groep wordt de letter kleiner.
@@ -24,7 +26,7 @@ export const PacedReadingStage=React.memo(function PacedReadingStage({mode,words
   const room=Math.min(screen,940)-(wide?60:44)-24;
   // Eén vaste lettergrootte voor de hele tekst: berekend op de langste woordgroep, zodat de letters niet per groep verspringen.
   const longest=useMemo(()=>{if(mode!=='chunks')return 0;let max=0;for(let i=0;i<words.length;){const n=Math.max(1,phraseLength(words,i,groupTarget??chunk));max=Math.max(max,words.slice(i,i+n).join(' ').length);i+=n;}return max;},[words,mode,groupTarget]);
-  const fit=Math.max(18,Math.min(size,room/(Math.max(1,mode==='chunks'?longest:current.join(' ').length)*.56)));
+  const fit=Math.max(18,Math.min(size,room/(Math.max(1,mode==='chunks'?longest:current.join(' ').length)*(font===fonts.body?.56:.62))));
   if(mode==='fixation') {
     const row=fixationWindow(words,cursor,chunk);
     return <View style={{width:'100%',gap:26}}>
@@ -40,14 +42,13 @@ export const PacedReadingStage=React.memo(function PacedReadingStage({mode,words
     // Een gewone bladzijde met alinea's en koppen. De markering is zacht en gewoon van gewicht; wat je las blijft staan, iets lichter.
     // De bladzijde wordt gevuld op basis van de gemeten ruimte, zodat hij het scherm vult zonder dat er tekst wegvalt.
     const body=settings.enabled?settings.fontSize:wide?23:20;
-    const line=body*1.8,gap=Math.round(body*.7);
-    const font=settings.enabled&&settings.font==='dyslexic'?fonts.dyslexic:fonts.body;
+    const line=body*(settings.enabled?settings.lineHeight:1.8),gap=Math.round(body*.7);
     // Gemiddelde letterbreedte: Figtree is smal, OpenDyslexic breed. Liever een regel te weinig dan tekst die wegvalt.
-    const charWidth=font===fonts.dyslexic?.58:.44;
+    const charWidth=font===fonts.body?.44:font===fonts.dyslexic?.58:.54;
     const pages=area?flowPages(words,breaks??[],{charsPerLine:Math.max(12,Math.floor(area.w/(body*charWidth)*shrink)),lines:Math.max(4,Math.floor(area.h/line)),gapLines:gap/line}):null;
     const page=pages?.find(p=>cursor>=p.from&&cursor<p.to)??pages?.[pages.length-1];
     return <View style={{width:'100%',flex:1,minHeight:200}} onLayout={e=>{const {width:w,height:h}=e.nativeEvent.layout;if(!area||Math.abs(area.w-w)>2||Math.abs(area.h-h)>2){setArea({w,h});setShrink(1);}}}>
-      <View onLayout={e=>{if(area&&e.nativeEvent.layout.height>area.h+1&&shrink>.6)setShrink(v=>v*.94);}}>{page&&page.paragraphs.map(par=><Text key={par.from} style={{fontFamily:par.heading?fonts.strong:font,fontSize:par.heading?body+2:body,lineHeight:line,color:ink,marginBottom:gap}}>{words.slice(par.from,par.to).map((word,i)=>{
+      <View onLayout={e=>{if(area&&e.nativeEvent.layout.height>area.h+1&&shrink>.6)setShrink(v=>v*.94);}}>{page&&page.paragraphs.map(par=><Text key={par.from} style={{fontFamily:font,...(par.heading?emphasis:{}),fontSize:par.heading?body+2:body,lineHeight:line,color:ink,marginBottom:gap}}>{words.slice(par.from,par.to).map((word,i)=>{
         const index=par.from+i,active=index>=cursor&&index<cursor+chunk;
         return <Text key={index} style={{opacity:index<cursor?.5:1,backgroundColor:active?(dark?'#1F3A33':'#E3EFE8'):'transparent',borderRadius:4}}>{word}{index<par.to-1?' ':''}</Text>;
       })}</Text>)}</View>
@@ -56,18 +57,18 @@ export const PacedReadingStage=React.memo(function PacedReadingStage({mode,words
   if(mode==='forward') {
     const pageSize=chunk*8,pageStart=Math.floor(cursor/pageSize)*pageSize;
     const page=words.slice(pageStart,pageStart+pageSize);
-    return <View style={{width:'100%',gap:20}}><T variant="caption" style={{textAlign:'center'}}>Blijf bij de markering. Gelezen woorden verdwijnen.</T><Text style={{fontFamily:fonts.body,fontSize:wide?27:22,lineHeight:wide?52:42,color:ink}}>{page.map((word,i)=>{
+    return <View style={{width:'100%',gap:20}}><T variant="caption" style={{textAlign:'center'}}>Blijf bij de markering. Gelezen woorden verdwijnen.</T><Text style={{fontFamily:font,fontSize:wide?27:22,lineHeight:wide?52:42,color:ink}}>{page.map((word,i)=>{
       const index=pageStart+i,active=index>=cursor&&index<cursor+chunk;
-      return <Text key={index} style={{color:index<cursor?'transparent':active?accent:ink,backgroundColor:active?(dark?'#253C30':'#E7F0EB'):'transparent',fontFamily:active?fonts.strong:fonts.body}}>{word} </Text>;
+      return <Text key={index} style={{color:index<cursor?'transparent':active?accent:ink,backgroundColor:active?(dark?'#253C30':'#E7F0EB'):'transparent',fontFamily:font,...(active?emphasis:{})}}>{word} </Text>;
     })}</Text></View>;
   }
-  if(mode==='chunks')return <View style={{width:'100%',alignItems:'center',gap:28}}><T variant="caption">Neem de hele woordgroep in één blik op.</T><Text numberOfLines={1} style={{fontFamily:fonts.body,fontSize:fit,lineHeight:fit*1.6,textAlign:'center',color:ink}}>{current.map((word,i)=><Text key={i} style={i===Math.floor(current.length/2)?{color:accent,fontFamily:fonts.strong}:undefined}>{i?' ':''}{word}</Text>)}</Text><View style={styles.marker}/></View>;
+  if(mode==='chunks')return <View style={{width:'100%',alignItems:'center',gap:28}}><T variant="caption">Neem de hele woordgroep in één blik op.</T><Text numberOfLines={1} style={{fontFamily:font,fontSize:fit,lineHeight:fit*1.6,textAlign:'center',color:ink}}>{current.map((word,i)=><Text key={i} style={i===Math.floor(current.length/2)?{color:accent,...emphasis}:undefined}>{i?' ':''}{word}</Text>)}</Text><View style={styles.marker}/></View>;
   // A fixed center column keeps the recognition letter still as words change.
   const word=current[0]||'',letters=Array.from(word),pivot=recognitionIndex(word);
   return <View style={{width:'100%',gap:22,alignItems:'center'}}><View style={styles.marker}/>{chunk===1?<View style={{flexDirection:'row',width:'100%',alignItems:'center',minHeight:80}}>
-    <Text numberOfLines={1} adjustsFontSizeToFit style={{flex:1,textAlign:'right',fontFamily:fonts.body,fontSize:size,color:ink}}>{letters.slice(0,pivot).join('')}</Text>
-    <Text style={{fontFamily:fonts.strong,fontSize:size,color:accent}}>{letters[pivot]||''}</Text>
-    <Text numberOfLines={1} adjustsFontSizeToFit style={{flex:1,textAlign:'left',fontFamily:fonts.body,fontSize:size,color:ink}}>{letters.slice(pivot+1).join('')}</Text>
+    <Text numberOfLines={1} adjustsFontSizeToFit style={{flex:1,textAlign:'right',fontFamily:font,fontSize:size,color:ink}}>{letters.slice(0,pivot).join('')}</Text>
+    <Text style={{...emphasis,fontSize:size,color:accent}}>{letters[pivot]||''}</Text>
+    <Text numberOfLines={1} adjustsFontSizeToFit style={{flex:1,textAlign:'left',fontFamily:font,fontSize:size,color:ink}}>{letters.slice(pivot+1).join('')}</Text>
   </View>:<ReadingText text={current.join(' ')} settings={settings} style={{fontSize:fit,lineHeight:fit*1.6,textAlign:'center',color:accent}}/>}<View style={styles.marker}/><T variant="caption">{chunk===1?'Houd je blik bij de gekleurde letter.':'Houd je blik in het midden van de woordgroep.'}</T></View>;
 });
 

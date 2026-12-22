@@ -37,7 +37,7 @@ function numeric(x:unknown,min:number,max:number,step:number){
 function flag(x:unknown){if(typeof x!=='boolean')throw Error('flag');return x;}
 function settings(x:ReadingSettings):ReadingSettings{
  return {
-  enabled:flag(x.enabled),font:pick(x.font,['standard','dyslexic','comic']),
+  enabled:flag(x.enabled),font:pick(x.font,['standard','serif','dyslexic','comic']),
   fontSize:numeric(x.fontSize,16,32,1),letterSpacing:numeric(x.letterSpacing,0,4,.5),
   wordSpacing:numeric(x.wordSpacing,0,3,1),lineHeight:numeric(x.lineHeight,1.3,2.5,.1),
   overlay:pick(x.overlay,['none','cream','blue','green','pink','lilac']),
