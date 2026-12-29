@@ -19,7 +19,7 @@
       "autoIncrement": true
     },
     "iphone-guest": {
-      "extends": "production",
+      "autoIncrement": true,
       "distribution": "store",
       "env": {
         "EXPO_PUBLIC_TEST_MODE": "0",
