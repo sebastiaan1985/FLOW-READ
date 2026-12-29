@@ -64,6 +64,7 @@
       ],
       "expo-font",
       "expo-document-picker",
+      "./plugins/ios-local-reminders.js",
       [
         "expo-notifications",
         {
@@ -83,6 +84,12 @@
     "scheme": [
       "snellezer",
       "nl.slimwerken.snellezer"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "a68bc37d-768e-45ea-8ca0-3b2763a7ecd5"
+      }
+    },
+    "owner": "telefoonman"
   }
 }
