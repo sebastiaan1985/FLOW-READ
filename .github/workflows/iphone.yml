@@ -1,0 +1,66 @@
+name: Snellezer iPhone
+on:
+  push:
+    branches: ['codex/iphone-simulator']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: snellezer
+    env:
+      CI: '1'
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_PUBLIC_TEST_MODE: '0'
+      EXPO_PUBLIC_LOGIN_METHODS: ''
+      EXPO_PUBLIC_SELF_DELETE: disabled
+      COCOAPODS_DISABLE_STATS: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run check
+      - name: Genereer Xcode-project
+        run: |
+          xcodebuild -version
+          npx expo prebuild --platform ios --no-install
+          plutil -lint ios/Snellezer/Info.plist ios/Snellezer/PrivacyInfo.xcprivacy
+          if grep -q 'aps-environment' ios/Snellezer/Snellezer.entitlements; then exit 1; fi
+          pod install --project-directory=ios
+      - name: Bouw de iPhone-simulatorversie
+        run: |
+          set -eo pipefail
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for os,items in reversed(list(json.load(sys.stdin)["devices"].items())) if ".iOS-" in os for d in items if d["name"].startswith("iPhone")))')
+          echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
+          xcodebuild -workspace ios/Snellezer.xcworkspace -scheme Snellezer \
+            -configuration Release -destination "id=$DEVICE" \
+            -derivedDataPath "$RUNNER_TEMP/Build" -quiet build
+          APP="$RUNNER_TEMP/Build/Build/Products/Release-iphonesimulator/Snellezer.app"
+          test -s "$APP/main.jsbundle"
+          test "$(plutil -extract CFBundleIdentifier raw "$APP/Info.plist")" = nl.slimwerken.snellezer
+          echo "APP=$APP" >> "$GITHUB_ENV"
+          mkdir -p proof
+          ditto -c -k --keepParent "$APP" proof/Snellezer-simulator.zip
+      - name: Open Snellezer zonder ontwikkelserver
+        run: |
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" "$APP"
+          xcrun simctl launch "$DEVICE" nl.slimwerken.snellezer
+          sleep 12
+          xcrun simctl io "$DEVICE" screenshot proof/iPhone.png
+          xcrun simctl terminate "$DEVICE" nl.slimwerken.snellezer
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Snellezer-iPhone-simulator
+          path: snellezer/proof/
+          retention-days: 7
+          if-no-files-found: warn

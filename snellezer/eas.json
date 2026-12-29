@@ -17,6 +17,23 @@
     "production": {
       "channel": "production",
       "autoIncrement": true
+    },
+    "iphone-guest": {
+      "extends": "production",
+      "distribution": "store",
+      "env": {
+        "EXPO_PUBLIC_TEST_MODE": "0",
+        "EXPO_PUBLIC_LOGIN_METHODS": "",
+        "EXPO_PUBLIC_SELF_DELETE": "disabled"
+      }
+    },
+    "iphone-simulator": {
+      "extends": "iphone-guest",
+      "autoIncrement": false,
+      "distribution": "internal",
+      "ios": {
+        "simulator": true
+      }
     }
   },
   "submit": {
