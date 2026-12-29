@@ -23,7 +23,7 @@
       "distribution": "store",
       "env": {
         "EXPO_PUBLIC_TEST_MODE": "0",
-        "EXPO_PUBLIC_LOGIN_METHODS": "",
+        "EXPO_PUBLIC_GUEST_ONLY": "1",
         "EXPO_PUBLIC_SELF_DELETE": "disabled"
       }
     },

@@ -6,7 +6,7 @@ import {createClient} from '@supabase/supabase-js';
 import {available,codeFromCallback,parseSnapshot,type Method,type Social,type Snapshot} from './policy';
 
 // Social buttons need both the build setting and the Supabase provider setting.
-const release:string=process.env.EXPO_PUBLIC_LOGIN_METHODS??'';
+const release:string=process.env.EXPO_PUBLIC_GUEST_ONLY==='1'?'':(process.env.EXPO_PUBLIC_LOGIN_METHODS??'');
 const base='https://hmxrwvxfmhsfgfubcpwb.supabase.co';
 const apikey='sb_publishable_Y9vjJKGjZhTa6EYWAHX3YA_jllf9Q9E';
 const web=Platform.OS==='web';
